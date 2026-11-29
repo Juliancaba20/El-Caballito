@@ -1,11 +1,30 @@
 // Descarga las tablas del Catálogo API-INDEC y las guarda en data/raw/<tabla>.ndjson.gz
-// Uso: INDEC_API_TOKEN=... node scripts/fetch-indec.mjs [tabla ...]
+// Uso: npm run datos   (lee INDEC_API_TOKEN de .env.local o del entorno)
 // El token se lee SIEMPRE de la variable de entorno; nunca se escribe en archivos.
-import { createWriteStream } from "node:fs";
+import { createWriteStream, readFileSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
 import { createGzip } from "node:zlib";
 import { pipeline } from "node:stream/promises";
 import { Readable } from "node:stream";
+
+// Lee .env.local (si existe) sin depender de librerías. Una variable ya definida en el
+// entorno (por ejemplo, el secreto de GitHub Actions) tiene prioridad sobre el archivo.
+function cargarEnvLocal(archivo = ".env.local") {
+  let texto;
+  try {
+    texto = readFileSync(archivo, "utf8");
+  } catch {
+    return; // sin archivo: se usa solo el entorno
+  }
+  for (const linea of texto.replace(/^\uFEFF/, "").split(/\r?\n/)) {
+    const m = linea.match(/^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*?)\s*$/);
+    if (!m || linea.trim().startsWith("#")) continue;
+    let valor = m[2];
+    if (/^(["']).*\1$/.test(valor)) valor = valor.slice(1, -1);
+    if (process.env[m[1]] === undefined) process.env[m[1]] = valor;
+  }
+}
+cargarEnvLocal();
 
 const BASE = "https://api.indec.gob.ar/v1";
 const TOKEN = process.env.INDEC_API_TOKEN;
@@ -13,7 +32,7 @@ const PAGINA = 1000;
 const PAUSA_MS = 250;
 
 if (!TOKEN) {
-  console.error("Falta INDEC_API_TOKEN (variable de entorno).");
+  console.error("Falta INDEC_API_TOKEN: defínalo en .env.local o como variable de entorno.");
   process.exit(1);
 }
 

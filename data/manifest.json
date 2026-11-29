@@ -1,0 +1,100 @@
+{
+  "actualizado": "2026-11-29T18:51:56.507Z",
+  "tablas": [
+    {
+      "tabla": "canasta-crianza",
+      "filas": 82,
+      "esperadas": 82
+    },
+    {
+      "tabla": "comercio_exterior_exportacion_bienes",
+      "filas": 781462,
+      "esperadas": 781462
+    },
+    {
+      "tabla": "comercio_exterior_importacion_bienes",
+      "filas": 391340,
+      "esperadas": 391340
+    },
+    {
+      "tabla": "comercio_exterior_nomenclaturas",
+      "filas": 325,
+      "esperadas": 325
+    },
+    {
+      "tabla": "estimaciones_poblacion_departamento_2022_2035",
+      "filas": 14784,
+      "esperadas": 14784
+    },
+    {
+      "tabla": "estimador-mensual-de-actividad-economica-nivel-general",
+      "filas": 1638,
+      "esperadas": 1638
+    },
+    {
+      "tabla": "estimador-mensual-de-actividad-economica-sectores",
+      "filas": 8544,
+      "esperadas": 8544
+    },
+    {
+      "tabla": "icc_precios_construccion",
+      "filas": 14124,
+      "esperadas": 14124
+    },
+    {
+      "tabla": "indice_salarios",
+      "filas": 3432,
+      "esperadas": 3432
+    },
+    {
+      "tabla": "ipc_nacional",
+      "filas": 235683,
+      "esperadas": 235683
+    },
+    {
+      "tabla": "ipi_manufacturero",
+      "filas": 41667,
+      "esperadas": 41667
+    },
+    {
+      "tabla": "ipi_minero",
+      "filas": 17784,
+      "esperadas": 17784
+    },
+    {
+      "tabla": "mercado_trabajo_eph",
+      "filas": 41,
+      "esperadas": 41
+    },
+    {
+      "tabla": "pobreza_eph",
+      "filas": 20,
+      "esperadas": 20
+    },
+    {
+      "tabla": "proyecciones_poblacion_jurisdiccion_2022_2040",
+      "filas": 19152,
+      "esperadas": 19152
+    },
+    {
+      "tabla": "proyecciones_poblacion_nacional_2022_2040",
+      "filas": 3838,
+      "esperadas": 3838
+    },
+    {
+      "tabla": "redeterminacion_precios_contratos_obras_publicas",
+      "filas": 237992,
+      "esperadas": 237992
+    },
+    {
+      "tabla": "sipm_precios_mayoristas",
+      "filas": 236062,
+      "esperadas": 236062
+    },
+    {
+      "tabla": "valorizacion_canastas_cba_cbt",
+      "filas": 1651,
+      "esperadas": 1651
+    }
+  ]
+}
