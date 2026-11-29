@@ -1,0 +1,43 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --bg: #ffffff;
+  --surface: #f1f8fe;
+  --line: #d3e8f8;
+  --ink: #0a2540;
+  --muted: #4d6b86;
+  --sky: #1a8fe0;
+  --sky-soft: #dff0fc;
+  --on-sky: #ffffff;
+}
+.dark {
+  --bg: #000000;
+  --surface: #0a0f14;
+  --line: #1c2a38;
+  --ink: #e9f4fc;
+  --muted: #8fa9bf;
+  --sky: #5cc4ff;
+  --sky-soft: #0c1a26;
+  --on-sky: #000000;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-sky: var(--sky);
+  --color-sky-soft: var(--sky-soft);
+  --color-on-sky: var(--on-sky);
+  --font-sans: var(--font-geist-sans), system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+}
+
+html { background: var(--bg); color: var(--ink); color-scheme: light; }
+html.dark { color-scheme: dark; }
+body { font-family: var(--font-sans); line-height: 1.6; -webkit-font-smoothing: antialiased; }
+:focus-visible { outline: 3px solid var(--sky); outline-offset: 3px; border-radius: 4px; }
+::selection { background: var(--sky); color: var(--on-sky); }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
