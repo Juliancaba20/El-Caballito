@@ -44,8 +44,15 @@ async function pedir(url, intentos = 5) {
   throw new Error(`Se agotaron los reintentos en ${url}`);
 }
 
+const MAX_COMPLETAS = 20000; // tablas chicas viajan completas al sitio; las grandes solo con vista previa
+const MAX_DISTINTOS = 60;
+
 async function bajarTabla(tabla) {
   const salida = createGzip();
+  const muestra = [];
+  let completas = [];
+  const distintos = {};
+  const tipos = {};
   const archivo = pipeline(salida, createWriteStream(`data/raw/${tabla}.ndjson.gz`));
   let filas = 0;
   let total = null;
@@ -53,13 +60,31 @@ async function bajarTabla(tabla) {
     const res = await pedir(`${BASE}/${tabla}?limit=${PAGINA}&offset=${offset}`);
     if (total === null) total = Number(res.headers.get("content-range")?.split("/")[1]) || null;
     const datos = await res.json();
-    for (const f of datos) salida.write(JSON.stringify(f) + "\n");
+    for (const f of datos) {
+      salida.write(JSON.stringify(f) + "\n");
+      if (muestra.length < 200) muestra.push(f);
+      if (completas && completas.length < MAX_COMPLETAS) completas.push(f);
+      else completas = null;
+      for (const [k, v] of Object.entries(f)) {
+        if (v === null || v === undefined) continue;
+        tipos[k] ??= typeof v === "number" ? "numero" : "texto";
+        const set = (distintos[k] ??= new Set());
+        if (set.size <= MAX_DISTINTOS) set.add(v);
+      }
+    }
     filas += datos.length;
     if (datos.length < PAGINA) break;
     await dormir(PAUSA_MS);
   }
   salida.end();
   await archivo;
+  const columnas = Object.keys(tipos).map((nombre) => ({
+    nombre,
+    tipo: tipos[nombre],
+    distintos: distintos[nombre].size <= MAX_DISTINTOS ? distintos[nombre].size : null,
+  }));
+  await mkdir("data/web", { recursive: true });
+  await writeFile(`data/web/${tabla}.json`, JSON.stringify({ tabla, filas, columnas, muestra, completas }));
   return { tabla, filas, esperadas: total };
 }
 

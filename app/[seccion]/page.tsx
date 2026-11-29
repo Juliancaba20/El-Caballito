@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { secciones, tablasDe } from "@/lib/catalog";
@@ -27,13 +28,10 @@ export default async function Seccion({ params }: Props) {
       <ul className="mt-12 divide-y divide-line border-y border-line">
         {tablasDe(s.slug).map((t) => (
           <li key={t.id} className="grid gap-2 py-6 md:grid-cols-[1fr_1.4fr] md:gap-10">
-            <h2 className="text-xl font-medium">{t.titulo}</h2>
-            <div>
-              <p className="text-muted">{t.explicacion}</p>
-              <p className="mt-2 inline-block rounded-full bg-sky-soft px-3 py-1 text-sm text-sky">
-                Gráficos y tabla: próxima etapa
-              </p>
-            </div>
+            <h2 className="text-xl font-medium">
+              <Link href={`/${s.slug}/${t.id}`} className="hover:text-sky">{t.titulo}</Link>
+            </h2>
+            <p className="text-muted">{t.explicacion}</p>
           </li>
         ))}
       </ul>
