@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-export const metadata: Metadata = { title: "Cómo leer los datos" };
+export const metadata: Metadata = { title: "Fuentes y signos convencionales" };
 
 const signos: [string, string][] = [
   ["*", "Dato provisorio: puede cambiar cuando el INDEC lo revise."],
@@ -17,11 +17,11 @@ const signos: [string, string][] = [
 
 export default function Metodologia() {
   return (
-    <div className="max-w-3xl py-14">
-      <h1 className="text-4xl font-semibold tracking-tight md:text-5xl">Cómo leer los datos</h1>
-      <h2 className="mt-12 text-2xl font-medium">De dónde salen</h2>
+    <div className="max-w-3xl pt-12">
+      <h1 className="text-4xl font-semibold tracking-tight md:text-5xl">Fuentes y signos convencionales</h1>
+      <h2 className="mt-12 text-2xl font-medium">De dónde salen los datos</h2>
       <p className="mt-3 text-muted">
-        Todos los datos pertenecen al INDEC y se obtienen de su Catálogo API-INDEC, que está en etapa beta. El sitio guarda una copia que se actualiza una vez por día. Este proyecto es independiente y no es oficial.
+        Los datos pertenecen al INDEC (Catálogo API-INDEC) y a Datos Argentina (API de Series de Tiempo de datos.gob.ar), que reúne información del INDEC, el Banco Central, el Ministerio de Economía y otros organismos. Una vez por día el sitio guarda una copia actualizada: los visitantes nunca consultan las APIs oficiales de forma directa. Este proyecto es independiente y no es oficial.
       </p>
       <h2 className="mt-12 text-2xl font-medium">Signos que aparecen en los datos</h2>
       <p className="mt-3 text-muted">El INDEC marca algunos valores con signos. Así se interpretan:</p>

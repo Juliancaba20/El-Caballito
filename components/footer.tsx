@@ -1,16 +1,13 @@
 import Link from "next/link";
+import { CONTENEDOR } from "./header";
 
 export function Footer() {
   return (
-    <footer className="mt-24 border-t border-line">
-      <div className="mx-auto max-w-6xl px-5 py-8 text-sm text-muted">
+    <footer className="border-t border-line">
+      <div className={`${CONTENEDOR} flex min-h-24 flex-col justify-center gap-1 py-6 text-sm text-muted`}>
+        <p>Datos oficiales: INDEC y Datos Argentina (datos.gob.ar). Sitio independiente, no oficial.</p>
         <p>
-          Fuente: INDEC, Catálogo API-INDEC. Este sitio es un proyecto independiente y no es oficial del INDEC.
-        </p>
-        <p className="mt-2">
-          <Link href="/metodologia" className="underline underline-offset-4 hover:text-sky">
-            Cómo leer los datos y de dónde salen
-          </Link>
+          <Link href="/metodologia" className="underline underline-offset-4 hover:text-sky">Fuentes y signos que usa el INDEC</Link>
         </p>
       </div>
     </footer>

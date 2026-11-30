@@ -10,15 +10,21 @@ npm run dev
 ```
 
 ## Datos
-`npm run datos` descarga las 19 tablas a `data/raw/` (ignorado por git) y prepara las vistas explicadas (`data/vistas.json`). Si ya descargó los datos, `npm run vistas` solo regenera las vistas.
-La actualización diaria corre en GitHub Actions con el secreto `INDEC_API_TOKEN`.
+- `npm run datos`: descarga las 19 tablas del INDEC (`data/raw/`, no se sube a git), las series de datos.gob.ar (`data/series/`) y prepara las vistas (`data/vistas.json`).
+- `npm run series`: solo las series de datos.gob.ar y las vistas (no vuelve a bajar el INDEC).
+- `npm run vistas`: solo regenera las vistas.
+- `npm run series:buscar -- "tipo de cambio"`: busca ids de series en datos.gob.ar. Para sumar una serie, agréguela a `config/series.json`.
+- Qué serie se usó en cada caso queda registrado en `config/series-elegidas.json`.
+
+La actualización diaria corre en GitHub Actions (secreto `INDEC_API_TOKEN`) y solo guarda cambios si los datos cambiaron.
+El sitio nunca consulta al INDEC: lee los archivos guardados. El Explorador de series sí consulta datos.gob.ar, con caché de un día.
 
 ## Seguridad
-El token es personal. Va solo en `.env.local`, en los *Secrets* de GitHub y en las *Environment Variables* de Vercel. Nunca en el código.
+El token es personal. Va solo en `.env.local` y en los *Secrets* de GitHub. Nunca en el código.
 
 ## Etapas
 1. Fundaciones, diseño y catálogo (hecho)
-2. Descarga de las 19 tablas y vistas explicadas, 28 vistas (hecho)
-3. Explorador completo de tablas grandes (Parquet + DuckDB)
-4. Mapas (Georef) y series de datos.gob.ar
+2. Descarga de las 19 tablas y vistas explicadas (hecho)
+3. Integración de datos.gob.ar y explorador de series (esta versión)
+4. Mapas (Georef) y más series elegidas
 5. Pruebas, accesibilidad y rendimiento

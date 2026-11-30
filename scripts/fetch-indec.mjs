@@ -2,6 +2,7 @@
 // Uso: npm run datos   (lee INDEC_API_TOKEN de .env.local o del entorno)
 // El token se lee SIEMPRE de la variable de entorno; nunca se escribe en archivos.
 import { createWriteStream, readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
 import { createGzip } from "node:zlib";
 import { pipeline } from "node:stream/promises";
@@ -72,6 +73,7 @@ async function bajarTabla(tabla) {
   let completas = [];
   const distintos = {};
   const tipos = {};
+  const hash = createHash("sha256");
   const archivo = pipeline(salida, createWriteStream(`data/raw/${tabla}.ndjson.gz`));
   let filas = 0;
   let total = null;
@@ -80,7 +82,9 @@ async function bajarTabla(tabla) {
     if (total === null) total = Number(res.headers.get("content-range")?.split("/")[1]) || null;
     const datos = await res.json();
     for (const f of datos) {
-      salida.write(JSON.stringify(f) + "\n");
+      const linea = JSON.stringify(f);
+      hash.update(linea);
+      salida.write(linea + "\n");
       if (muestra.length < 200) muestra.push(f);
       if (completas && completas.length < MAX_COMPLETAS) completas.push(f);
       else completas = null;
@@ -104,7 +108,7 @@ async function bajarTabla(tabla) {
   }));
   await mkdir("data/web", { recursive: true });
   await writeFile(`data/web/${tabla}.json`, JSON.stringify({ tabla, filas, columnas, muestra, completas }));
-  return { tabla, filas, esperadas: total };
+  return { tabla, filas, esperadas: total, hash: hash.digest("hex").slice(0, 16) };
 }
 
 await mkdir("data/raw", { recursive: true });
@@ -117,4 +121,16 @@ for (const t of lista) {
   console.log(`${ok ? "✔" : "⚠"} ${t}: ${r.filas}${r.esperadas ? ` de ${r.esperadas}` : ""}`);
   informe.push(r);
 }
-await writeFile("data/manifest.json", JSON.stringify({ actualizado: new Date().toISOString(), tablas: informe }, null, 2));
+// El manifiesto solo cambia si cambió algún dato: así no se generan cambios (ni publicaciones) innecesarios.
+let previo = null;
+try { previo = JSON.parse(readFileSync("data/manifest.json", "utf8")); } catch {}
+const mapa = (m) => Object.fromEntries(m.map((t) => [t.tabla, t.hash]));
+const mezclado = { ...mapa(previo?.tablas ?? []), ...mapa(informe) };
+const hayCambios = !previo || JSON.stringify(mapa(previo.tablas)) !== JSON.stringify(mezclado);
+if (hayCambios) {
+  const todas = (previo?.tablas ?? []).filter((t) => !informe.some((i) => i.tabla === t.tabla)).concat(informe);
+  await writeFile("data/manifest.json", JSON.stringify({ actualizado: new Date().toISOString(), tablas: todas }, null, 2));
+  console.log("Datos nuevos: manifiesto actualizado.");
+} else {
+  console.log("Sin cambios en los datos del INDEC.");
+}

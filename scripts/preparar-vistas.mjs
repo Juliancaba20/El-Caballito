@@ -1,5 +1,5 @@
 // Convierte los datos completos (data/raw) en "vistas" simples y explicadas -> data/vistas.json
-import { createReadStream, writeFileSync } from "node:fs";
+import { createReadStream, readFileSync, writeFileSync } from "node:fs";
 import { createGunzip } from "node:zlib";
 import { createInterface } from "node:readline";
 
@@ -67,14 +67,14 @@ agregar({ id: "crianza", seccion: "precios", titulo: "¿Cuánto cuesta criar a u
 // ---------- ACTIVIDAD ----------
 const em = await cargar("estimador-mensual-de-actividad-economica-nivel-general", (r) => r.tipo_de_indicador_descripcion === "Var % interanual serie original");
 const emS = serie("Variación contra el año anterior", em, (r) => mes(r.anio, r.mes), (r) => r.valor);
-agregar({ id: "emae_anual", seccion: "actividad", destacado: true, titulo: "¿Crece o cae la economía?", unidad: "%", tipo: "lineas", series: [emS],
+agregar({ id: "emae_anual", seccion: "actividad-economica", destacado: true, titulo: "¿Crece o cae la economía?", unidad: "%", tipo: "lineas", series: [emS],
   frase: () => `En ${ult(emS).x}, la economía ${ult(emS).y >= 0 ? "creció" : "cayó"} ${f(Math.abs(ult(emS).y))}% respecto del mismo mes del año anterior.`,
   lectura: "Mide cuánto se produjo en el país comparado con el mismo mes del año anterior. Por encima de cero, la economía creció; por debajo, cayó." });
 
 const sec = await cargar("estimador-mensual-de-actividad-economica-sectores", (r) => r.tipo_de_indicador === "Variación porcentual interanual");
 const pMax = Math.max(...sec.map((r) => r.anio * 100 + r.mes));
 const pm = sec.filter((r) => r.anio * 100 + r.mes === pMax);
-agregar({ id: "emae_sectores", seccion: "actividad", titulo: "¿Qué sectores crecen y cuáles caen?", unidad: "%", tipo: "barras",
+agregar({ id: "emae_sectores", seccion: "actividad-economica", titulo: "¿Qué sectores crecen y cuáles caen?", unidad: "%", tipo: "barras",
   barras: pm.filter((r) => num(r.valor)).map((r) => ({ nombre: r.descripcion, valor: Math.round(r.valor * 10) / 10 })).sort((a, b) => b.valor - a.valor),
   periodo: mes(Math.floor(pMax / 100), pMax % 100).x,
   frase: () => `Cambio de cada sector en ${mes(Math.floor(pMax / 100), pMax % 100).x} frente al mismo mes del año anterior.`,
@@ -189,23 +189,23 @@ agregar({ id: "mayoristas", seccion: "precios", titulo: "¿Cuánto suben los pre
 // ---------- ACTIVIDAD (continuación) ----------
 const im = await cargar("ipi_manufacturero", (r) => r.serie === "Serie original" && r.tipo_de_indicador === "Variación interanual" && num(r.valor));
 const imG = serie("Industria", im.filter((r) => r.codigo_CLaNAE_2004 === "D"), (r) => mes(r.anio, r.mes), (r) => r.valor);
-agregar({ id: "industria", seccion: "actividad", titulo: "¿Produce más o menos la industria?", unidad: "%", tipo: "lineas", series: [imG],
+agregar({ id: "industria", seccion: "actividad-economica", titulo: "¿Produce más o menos la industria?", unidad: "%", tipo: "lineas", series: [imG],
   frase: () => `En ${ult(imG).x}, la industria produjo ${mas(ult(imG).y)} que en el mismo mes del año anterior.`,
   lectura: "Por encima de cero, las fábricas produjeron más que hace un año; por debajo, menos. Incluye alimentos, autos, textiles, maquinaria y más." });
 const imR = im.filter((r) => /^\d{2}$/.test(r.codigo_CLaNAE_2004));
 const imPer = imR.length ? ultimoPeriodo(imR) : 0;
-agregar({ id: "industria_ramas", seccion: "actividad", titulo: "¿Qué industrias crecen y cuáles caen?", unidad: "%", tipo: "barras", periodo: pmes(imPer),
+agregar({ id: "industria_ramas", seccion: "actividad-economica", titulo: "¿Qué industrias crecen y cuáles caen?", unidad: "%", tipo: "barras", periodo: pmes(imPer),
   barras: extremos(delPeriodo(imR, imPer).map((r) => ({ nombre: r.descripcion, valor: Math.round(r.valor * 10) / 10 })).sort((a, b) => b.valor - a.valor), 6),
   frase: () => `Las 6 ramas industriales que más crecieron y las 6 que más cayeron en ${pmes(imPer)}, frente al año anterior.`,
   lectura: "Hacia la derecha, ramas que produjeron más que hace un año; hacia la izquierda, menos." });
 
 const mi = await cargar("ipi_minero", (r) => r.serie === "Serie Original" && r.tipo_de_indicador === "Variación interanual" && num(r.valor));
 const miG = serie("Minería", mi.filter((r) => r.descripcion === "Nivel General - IPI Minero"), (r) => mes(r.anio, r.mes), (r) => r.valor);
-agregar({ id: "mineria", seccion: "actividad", titulo: "¿Cómo está la minería, el petróleo y el gas?", unidad: "%", tipo: "lineas", series: [miG],
+agregar({ id: "mineria", seccion: "actividad-economica", titulo: "¿Cómo está la minería, el petróleo y el gas?", unidad: "%", tipo: "lineas", series: [miG],
   frase: () => `En ${ult(miG).x}, la minería (incluye petróleo y gas) produjo ${mas(ult(miG).y)} que un año antes.`,
   lectura: "Por encima de cero, el sector produjo más que en el mismo mes del año anterior; por debajo, menos." });
 const miPer = mi.length ? ultimoPeriodo(mi) : 0;
-agregar({ id: "mineria_detalle", seccion: "actividad", titulo: "¿Qué se extrae más: petróleo, gas u oro?", unidad: "%", tipo: "barras", periodo: pmes(miPer),
+agregar({ id: "mineria_detalle", seccion: "actividad-economica", titulo: "¿Qué se extrae más: petróleo, gas u oro?", unidad: "%", tipo: "barras", periodo: pmes(miPer),
   barras: delPeriodo(mi, miPer).filter((r) => ["Petróleo crudo", "Gas natural", "Plata y oro y sus concentrados"].includes(r.descripcion)).map((r) => ({ nombre: r.descripcion, valor: Math.round(r.valor * 10) / 10 })).sort((a, b) => b.valor - a.valor),
   frase: () => `Cambio en la producción de petróleo, gas y oro y plata en ${pmes(miPer)}, frente al año anterior.`,
   lectura: "Cada barra compara la producción de ese producto con la del mismo mes del año anterior." });
@@ -243,6 +243,67 @@ agregar({ id: "crecimiento_deptos", seccion: "poblacion", titulo: "¿Dónde crec
   frase: () => "Los 10 departamentos grandes (más de 50.000 habitantes) donde más crecería la población entre 2026 y 2035.",
   lectura: "Cada barra es cuánto aumentaría la población de ese lugar en nueve años, según las proyecciones del INDEC." });
 
-writeFileSync("data/vistas.json", JSON.stringify({ generado: new Date().toISOString(), vistas: vistas.map((v) => ({ ...v, frase: v.frase() })) }));
+
+// ---------- Títulos concretos y descripción de cada gráfico ----------
+const TEXTO = {
+  ipc_mensual: ["Inflación mensual", "Inflación mensual (variación porcentual respecto del mes anterior) en función del tiempo"],
+  ipc_anual: ["Inflación interanual", "Inflación interanual (variación porcentual respecto del mismo mes del año anterior) en función del tiempo"],
+  canastas: ["Canastas básicas: indigencia y pobreza", "Valor mensual de la canasta básica alimentaria y de la canasta básica total de un adulto, en pesos, en función del tiempo"],
+  crianza: ["Costo de crianza", "Costo mensual de criar a un niño o niña según su edad, en pesos, en función del tiempo"],
+  construccion: ["Costo de la construcción", "Variación interanual del costo de construir (total, materiales y mano de obra) en función del tiempo"],
+  materiales: ["Materiales de construcción", "Gráfico de barras: aumento interanual del precio de cada material de construcción"],
+  mayoristas: ["Precios mayoristas, de productor y de consumo", "Variación interanual de los precios mayoristas, de productor y de consumo en función del tiempo"],
+  emae_anual: ["Actividad económica (EMAE)", "Variación interanual de la actividad económica en función del tiempo"],
+  emae_sectores: ["Actividad económica por sector", "Gráfico de barras: variación interanual de la actividad de cada sector"],
+  industria: ["Producción industrial", "Variación interanual de la producción industrial en función del tiempo"],
+  industria_ramas: ["Producción industrial por rama", "Gráfico de barras: variación interanual de la producción de cada rama industrial"],
+  mineria: ["Producción minera", "Variación interanual de la producción minera en función del tiempo"],
+  mineria_detalle: ["Petróleo, gas y oro y plata", "Gráfico de barras: variación interanual de la producción de petróleo, gas natural y oro y plata"],
+  comercio_anual: ["Exportaciones e importaciones", "Exportaciones e importaciones anuales, en millones de dólares, en función del tiempo"],
+  export_rubros: ["Exportaciones por rubro", "Gráfico de barras: exportaciones por rubro, en millones de dólares"],
+  export_paises: ["Exportaciones por país de destino", "Gráfico de barras: exportaciones por país de destino, en millones de dólares"],
+  import_usos: ["Importaciones por uso económico", "Gráfico de barras: importaciones según su uso económico, en millones de dólares"],
+  pobreza: ["Pobreza e indigencia", "Porcentaje de personas en situación de pobreza y de indigencia, por semestre, en función del tiempo"],
+  desocupacion: ["Desocupación", "Tasa de desocupación, por trimestre, en función del tiempo"],
+  empleo: ["Empleo formal e informal", "Porcentaje de la población con empleo formal y con empleo informal, por trimestre, en función del tiempo"],
+  salarios_precios: ["Salarios e inflación", "Variación interanual de los salarios y de los precios al consumidor en función del tiempo"],
+  obras_costos: ["Costo de las obras públicas", "Variación interanual del costo de la mano de obra, el cemento y el acero en obras públicas, en función del tiempo"],
+  obras_rubros: ["Costo de las obras públicas por rubro", "Gráfico de barras: variación interanual del costo de cada rubro de una obra"],
+  poblacion_total: ["Población total", "Población total estimada y proyectada, en millones de personas, por año"],
+  mayores: ["Población de 65 años o más", "Porcentaje de la población que tiene 65 años o más, por año, en función del tiempo"],
+  provincias: ["Población por provincia", "Gráfico de barras: población estimada de cada provincia"],
+  departamentos: ["Población por departamento", "Gráfico de barras: los departamentos con más habitantes"],
+  crecimiento_deptos: ["Crecimiento proyectado de la población", "Gráfico de barras: crecimiento proyectado de la población entre 2026 y 2035 por departamento"],
+};
+const FREC = { pobreza: "semestre", desocupacion: "trimestre", empleo: "trimestre", comercio_anual: "año", poblacion_total: "año", mayores: "año" };
+const INDEC = "INDEC";
+for (const v of vistas) {
+  const t = TEXTO[v.id];
+  if (t) [v.titulo, v.grafico] = t;
+  v.frec = FREC[v.id] ?? "mes";
+  v.fuente = INDEC;
+}
+
+// ---------- Series de datos.gob.ar (se descargan con scripts/fetch-series.mjs) ----------
+const fmtU = (v, u) => {
+  const n = (d) => v.toLocaleString("es-AR", { maximumFractionDigits: d });
+  return { "%": `${n(1)}%`, $: `$${n(Math.abs(v) < 100 ? 2 : 0)}`, usd: `US$ ${n(0)} M`, pesosM: `$${n(0)} M`, millones: `${n(1)} millones`, num: n(Math.abs(v) < 100 ? 2 : 0) }[u] ?? n(2);
+};
+let configSeries = [];
+try { configSeries = JSON.parse(readFileSync("config/series.json", "utf8")); } catch {}
+for (const c of configSeries) {
+  let d;
+  try { d = JSON.parse(readFileSync(`data/series/${c.clave}.json`, "utf8")); } catch { continue; }
+  if (!d.puntos?.length) continue;
+  const ultimo = d.puntos[d.puntos.length - 1];
+  vistas.push({
+    id: c.clave, seccion: c.seccion, destacado: !!c.destacado, titulo: c.titulo, grafico: c.grafico, unidad: c.unidad, tipo: "lineas", frec: d.frec ?? "mes",
+    fuente: `${d.fuente || "datos.gob.ar"} · Datos Argentina (datos.gob.ar)`,
+    series: [{ nombre: c.titulo, puntos: d.puntos }],
+    frase: c.frase.replace("{x}", ultimo.x).replace("{v}", fmtU(ultimo.y, c.unidad)),
+  });
+}
+
+writeFileSync("data/vistas.json", JSON.stringify({ vistas: vistas.map((v) => ({ ...v, lectura: undefined, frase: typeof v.frase === "function" ? v.frase() : v.frase })) }));
 console.log(`✔ ${vistas.length} vistas generadas`);
-for (const v of vistas) console.log(` - ${v.id}: ${v.frase()}`);
+for (const v of vistas) console.log(` - ${v.id}: ${typeof v.frase === "function" ? v.frase() : v.frase}`);

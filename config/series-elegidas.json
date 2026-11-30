@@ -1,0 +1,32 @@
+{
+  "dolar_oficial": {
+    "id": "175.1_DR_REFE500_0_0_25",
+    "titulo": "dolar_referencia_com_3500",
+    "unidad": "Pesos"
+  },
+  "reservas": {
+    "id": "92.2_RESERVAS_IRES_0_0_32_40",
+    "titulo": "reservas_internacionales_dolares",
+    "unidad": "Millones de dólares"
+  },
+  "base_monetaria": {
+    "id": "300.1_AP_PAS_BASRIA_0_M_21",
+    "titulo": "ap_pas_base_monetaria",
+    "unidad": "Miles de pesos"
+  },
+  "pib": {
+    "id": "166.2_PPIB_0_0_3",
+    "titulo": "pib",
+    "unidad": "Millones de Pesos"
+  },
+  "salario_minimo": {
+    "id": "57.1_SMVMM_0_M_34",
+    "titulo": "salario_minimo_vital_movil_mensual",
+    "unidad": "Pesos corrientes"
+  },
+  "recaudacion": {
+    "id": "172.2_SOTAL_DDGA_T_0_0_12",
+    "titulo": "subtotal_dga",
+    "unidad": "Millones de pesos"
+  }
+}

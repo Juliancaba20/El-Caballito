@@ -1,0 +1,53 @@
+[
+  {
+    "clave": "dolar_oficial", "seccion": "dolar-y-reservas", "destacado": true, "unidad": "$",
+    "titulo": "Dólar oficial",
+    "grafico": "Cotización del dólar oficial (pesos por dólar, último valor de cada mes) en función del tiempo",
+    "frase": "En {x}, el dólar oficial cerró a {v}.",
+    "preferido": "168.1_T_CAMBIOR_D_0_0_26",
+    "buscar": "tipo de cambio de referencia", "exigir": "tipo de cambio|d[oó]lar", "excluir": "euro|real |yuan|futuro|impl[ií]cito|variaci", "exigirUnidad": "pesos"
+  },
+  {
+    "clave": "reservas", "seccion": "dolar-y-reservas", "destacado": true, "unidad": "usd",
+    "titulo": "Reservas internacionales",
+    "grafico": "Reservas internacionales del Banco Central (millones de dólares, último valor de cada mes) en función del tiempo",
+    "frase": "En {x}, las reservas internacionales del Banco Central eran de {v}.",
+    "preferido": "92.2_RESERVAS_IRES_0_0_32_40",
+    "buscar": "reservas internacionales del BCRA", "exigir": "reservas internacionales", "excluir": "variaci|porcentaje", "exigirUnidad": "d[oó]lar|usd|millones"
+  },
+  {
+    "clave": "base_monetaria", "seccion": "dolar-y-reservas", "unidad": "pesosM",
+    "titulo": "Base monetaria",
+    "grafico": "Base monetaria (millones de pesos) en función del tiempo",
+    "frase": "En {x}, la base monetaria era de {v}.",
+    "buscar": "base monetaria total", "exigir": "base monetaria", "excluir": "variaci|porcentaje|ampliada|d[oó]lar", "exigirUnidad": "pesos"
+  },
+  {
+    "clave": "pib", "seccion": "actividad-economica", "unidad": "num",
+    "titulo": "Producto Interno Bruto (PIB)",
+    "grafico": "Producto Interno Bruto a precios constantes (millones de pesos) por trimestre, en función del tiempo",
+    "frase": "En el {x}, el PIB a precios constantes fue de {v} millones de pesos.",
+    "buscar": "producto interno bruto a precios constantes", "exigir": "producto interno bruto|PIB", "excluir": "variaci|per c[aá]pita|porcentaje|%|deflactor", "exigirUnidad": "pesos|millones"
+  },
+  {
+    "clave": "salario_minimo", "seccion": "trabajo-y-pobreza", "unidad": "$",
+    "titulo": "Salario mínimo, vital y móvil",
+    "grafico": "Salario mínimo, vital y móvil (pesos por mes) en función del tiempo",
+    "frase": "En {x}, el salario mínimo, vital y móvil era de {v} por mes.",
+    "buscar": "salario mínimo vital y móvil", "exigir": "salario m[ií]nimo", "excluir": "variaci|porcentaje|real|hora|d[ií]a", "exigirUnidad": "pesos"
+  },
+  {
+    "clave": "recaudacion", "seccion": "cuentas-del-estado", "unidad": "pesosM",
+    "titulo": "Recaudación tributaria",
+    "grafico": "Recaudación tributaria nacional total (millones de pesos) en función del tiempo",
+    "frase": "En {x}, la recaudación tributaria nacional fue de {v}.",
+    "buscar": "recaudación tributaria total", "exigir": "recaudaci[oó]n", "excluir": "variaci|porcentaje|iva|ganancias|derechos|seguridad social|provincia", "exigirUnidad": "pesos"
+  },
+  {
+    "clave": "deuda_publica", "seccion": "cuentas-del-estado", "unidad": "usd",
+    "titulo": "Deuda pública",
+    "grafico": "Deuda pública bruta de la Administración Central (millones de dólares) en función del tiempo",
+    "frase": "En {x}, la deuda pública bruta era de {v}.",
+    "buscar": "deuda pública bruta administración central", "exigir": "deuda", "excluir": "variaci|porcentaje|%|pib|inter[eé]s|vencimiento", "exigirUnidad": "d[oó]lar|usd|millones"
+  }
+]

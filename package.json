@@ -7,8 +7,10 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "datos": "node scripts/fetch-indec.mjs && node scripts/preparar-vistas.mjs",
-    "vistas": "node scripts/preparar-vistas.mjs"
+    "datos": "node scripts/fetch-indec.mjs && node scripts/fetch-series.mjs && node scripts/preparar-vistas.mjs",
+    "vistas": "node scripts/preparar-vistas.mjs",
+    "series": "node scripts/fetch-series.mjs && node scripts/preparar-vistas.mjs",
+    "series:buscar": "node scripts/buscar-series.mjs"
   },
   "dependencies": {
     "geist": "^1.3.1",

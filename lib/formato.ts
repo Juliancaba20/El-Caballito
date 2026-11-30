@@ -1,25 +1,31 @@
 export type Punto = { x: string; y: number; prov?: boolean };
+export type Frecuencia = "dia" | "mes" | "trimestre" | "semestre" | "año";
+export type Unidad = "%" | "$" | "usd" | "pesosM" | "personas" | "millones" | "num";
 export type Vista = {
   id: string;
   seccion: string;
   destacado?: boolean;
   titulo: string;
-  frase: string;
-  lectura: string;
-  unidad: "%" | "$" | "usd" | "personas" | "millones";
+  grafico: string; // qué es el gráfico, ej. "Inflación mensual en función del tiempo"
+  frase: string; // el dato concreto más reciente
+  fuente?: string;
+  unidad: Unidad;
   tipo: "lineas" | "barras";
+  frec?: Frecuencia;
   series?: { nombre: string; puntos: Punto[] }[];
   barras?: { nombre: string; valor: number }[];
   periodo?: string;
 };
 
-export function formato(v: number, u: Vista["unidad"]): string {
+export function formato(v: number, u: Unidad): string {
   const n = (d: number) => v.toLocaleString("es-AR", { maximumFractionDigits: d });
   switch (u) {
     case "%": return `${n(1)}%`;
-    case "$": return `$${n(0)}`;
+    case "$": return `$${n(v !== 0 && Math.abs(v) < 100 ? 2 : 0)}`;
     case "usd": return `US$ ${n(0)} M`;
+    case "pesosM": return `$${n(0)} M`;
     case "millones": return `${n(1)} millones`;
-    default: return n(0);
+    case "personas": return n(0);
+    default: return n(Math.abs(v) < 100 ? 2 : 0);
   }
 }
