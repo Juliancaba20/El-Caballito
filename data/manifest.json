@@ -1,100 +1,119 @@
 {
-  "actualizado": "2026-11-29T18:51:56.507Z",
+  "actualizado": "2026-12-01T10:59:42.494Z",
   "tablas": [
     {
       "tabla": "canasta-crianza",
       "filas": 82,
-      "esperadas": 82
+      "esperadas": 82,
+      "hash": "6909c2dd4c7ee545"
     },
     {
       "tabla": "comercio_exterior_exportacion_bienes",
       "filas": 781462,
-      "esperadas": 781462
+      "esperadas": 781462,
+      "hash": "994b75af7b93d43a"
     },
     {
       "tabla": "comercio_exterior_importacion_bienes",
       "filas": 391340,
-      "esperadas": 391340
+      "esperadas": 391340,
+      "hash": "7540195c01504c4f"
     },
     {
       "tabla": "comercio_exterior_nomenclaturas",
       "filas": 325,
-      "esperadas": 325
+      "esperadas": 325,
+      "hash": "9e081fc83119a4cc"
     },
     {
       "tabla": "estimaciones_poblacion_departamento_2022_2035",
       "filas": 14784,
-      "esperadas": 14784
+      "esperadas": 14784,
+      "hash": "749f3d4828c41b42"
     },
     {
       "tabla": "estimador-mensual-de-actividad-economica-nivel-general",
       "filas": 1638,
-      "esperadas": 1638
+      "esperadas": 1638,
+      "hash": "0d1ed477a40dc499"
     },
     {
       "tabla": "estimador-mensual-de-actividad-economica-sectores",
       "filas": 8544,
-      "esperadas": 8544
+      "esperadas": 8544,
+      "hash": "23ceb426c9df949a"
     },
     {
       "tabla": "icc_precios_construccion",
       "filas": 14124,
-      "esperadas": 14124
+      "esperadas": 14124,
+      "hash": "2c71c07e084c86c7"
     },
     {
       "tabla": "indice_salarios",
       "filas": 3432,
-      "esperadas": 3432
+      "esperadas": 3432,
+      "hash": "6868f2514ccbd957"
     },
     {
       "tabla": "ipc_nacional",
       "filas": 235683,
-      "esperadas": 235683
+      "esperadas": 235683,
+      "hash": "97d6617b05bbc40c"
     },
     {
       "tabla": "ipi_manufacturero",
       "filas": 41667,
-      "esperadas": 41667
+      "esperadas": 41667,
+      "hash": "63b1c3b640a3c6d5"
     },
     {
       "tabla": "ipi_minero",
       "filas": 17784,
-      "esperadas": 17784
+      "esperadas": 17784,
+      "hash": "db10b6efe67a6411"
     },
     {
       "tabla": "mercado_trabajo_eph",
       "filas": 41,
-      "esperadas": 41
+      "esperadas": 41,
+      "hash": "535b695e4defd875"
     },
     {
       "tabla": "pobreza_eph",
       "filas": 20,
-      "esperadas": 20
+      "esperadas": 20,
+      "hash": "c4db3fc20b2b494c"
     },
     {
       "tabla": "proyecciones_poblacion_jurisdiccion_2022_2040",
       "filas": 19152,
-      "esperadas": 19152
+      "esperadas": 19152,
+      "hash": "c7bfcae7a6a9a908"
     },
     {
       "tabla": "proyecciones_poblacion_nacional_2022_2040",
       "filas": 3838,
-      "esperadas": 3838
+      "esperadas": 3838,
+      "hash": "f66ad7385a318fb5"
     },
     {
       "tabla": "redeterminacion_precios_contratos_obras_publicas",
       "filas": 237992,
-      "esperadas": 237992
+      "esperadas": 237992,
+      "hash": "f687c40dc15ba7a7"
     },
     {
       "tabla": "sipm_precios_mayoristas",
       "filas": 236062,
-      "esperadas": 236062
+      "esperadas": 236062,
+      "hash": "502faf3e6a648262"
     },
     {
       "tabla": "valorizacion_canastas_cba_cbt",
       "filas": 1651,
-      "esperadas": 1651
+      "esperadas": 1651,
+      "hash": "cbe8fc792460295f"
     }
   ]
 }
