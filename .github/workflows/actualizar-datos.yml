@@ -16,10 +16,16 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Descargar tablas
+      - name: Descargar tablas del INDEC
+        continue-on-error: true
         env:
           INDEC_API_TOKEN: ${{ secrets.INDEC_API_TOKEN }}
-        run: npm run datos
+        run: node scripts/fetch-indec.mjs
+      - name: Descargar series de datos.gob.ar
+        run: node scripts/fetch-series.mjs
+      - name: Preparar vistas
+        run: |
+          if [ -f data/raw/ipc_nacional.ndjson.gz ]; then node scripts/preparar-vistas.mjs; else node scripts/unir-series.mjs; fi
       - name: Guardar datos para el sitio
         run: |
           git config user.name "el-caballito-bot"

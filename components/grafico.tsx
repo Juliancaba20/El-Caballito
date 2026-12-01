@@ -46,10 +46,10 @@ function useAncho<T extends HTMLElement>() {
 function Lineas({ vista }: { vista: Vista }) {
   const id = useId();
   const [ref, W] = useAncho<HTMLDivElement>();
-  const [rango, setRango] = useState(0);
-  const [sel, setSel] = useState<number | null>(null);
   const frec = vista.frec ?? "mes";
   const total = Math.max(...(vista.series ?? []).map((s) => s.puntos.length));
+  const [rango, setRango] = useState(total > 20 * POR_AÑO[frec] && frec !== "dia" ? 1 : 0); // más de 20 años: arranca en los últimos 10
+  const [sel, setSel] = useState<number | null>(null);
   const rangos = RANGOS.filter((r) => r.años === 0 || r.años * POR_AÑO[frec] < total);
   const años = RANGOS[rango]?.años ?? 0;
   const n = años ? años * POR_AÑO[frec] : Infinity;
@@ -59,7 +59,7 @@ function Lineas({ vista }: { vista: Vista }) {
   const todos = series.flatMap((s) => s.puntos.map((p) => p.y));
   const ticks = marcas(Math.min(0, ...todos), Math.max(0, ...todos));
   const min = ticks[0], max = ticks[ticks.length - 1];
-  const etiquetasY = ticks.map((t) => formato(t, vista.unidad).replace(" millones", " M"));
+  const etiquetasY = ticks.map((t) => formato(t, vista.unidad).replace(" millones", " M").replace(" billones", " bill."));
   const H = Math.round(Math.min(380, Math.max(240, W * 0.4)));
   const L = Math.min(130, Math.max(46, Math.max(...etiquetasY.map((e) => e.length)) * 6.6 + 14)), R = 16, T = 14, B = 30;
   const sx = (i: number, l: number) => L + (l <= 1 ? 0 : (i * (W - L - R)) / (l - 1));

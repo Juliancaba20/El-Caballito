@@ -1,6 +1,6 @@
 // Descarga las series elegidas de la API de Series de Tiempo (datos.gob.ar) y las guarda en data/series/.
 // No necesita token. Nunca interrumpe el resto del proceso: si algo falla, lo informa y sigue.
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, unlink, writeFile } from "node:fs/promises";
 
 const BASE = process.env.DATOS_GOB_BASE ?? "https://apis.datos.gob.ar/series/api";
 const MES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
@@ -32,16 +32,18 @@ function etiqueta(f, frec) {
 }
 const texto = (campo = {}, dataset = {}) => `${campo.title ?? ""} ${campo.description ?? ""} ${dataset.title ?? ""}`;
 
-// Comprueba que un id existe y coincide con lo que buscamos (título y unidad).
+// Comprueba que un id existe y coincide con lo que buscamos.
+// "exigir" se busca en título y descripción; "excluir" y "exigirTitulo" solo en el título (los nombres sueltos engañan menos).
 async function probar(id, c) {
   try {
     const j = await pedir("/series/", { ids: id, limit: "1", metadata: "full" });
     const campo = j.meta?.[1]?.field ?? {}, dataset = j.meta?.[1]?.dataset ?? {};
-    const t = texto(campo, dataset);
+    const t = texto(campo, dataset), titulo = String(campo.title ?? campo.description ?? id);
     if (!new RegExp(c.exigir, "i").test(t)) return null;
-    if (c.excluir && new RegExp(c.excluir, "i").test(t)) return null;
+    if (c.exigirTitulo && !new RegExp(c.exigirTitulo, "i").test(titulo)) return null;
+    if (c.excluir && new RegExp(c.excluir, "i").test(titulo)) return null;
     if (c.exigirUnidad && !new RegExp(c.exigirUnidad, "i").test(`${campo.units ?? ""} ${t}`)) return null;
-    return { id, titulo: campo.title ?? campo.description ?? id, unidad: campo.units ?? "" };
+    return { id, titulo, unidad: campo.units ?? "", descripcion: String(campo.description ?? "").slice(0, 160) };
   } catch { return null; }
 }
 
@@ -90,11 +92,16 @@ try {
   for (const c of config) {
     try {
       const sel = await resolver(c, elegidas);
-      if (!sel) { console.log(`⚠ ${c.clave}: no se encontró una serie que coincida; se omite.`); continue; }
+      if (!sel) {
+        console.log(`⚠ ${c.clave}: no se encontró una serie que coincida; se omite.`);
+        await unlink(`data/series/${c.clave}.json`).catch(() => {}); // que no quede una serie vieja o equivocada
+        delete nuevas[c.clave];
+        continue;
+      }
       const d = await bajar(sel.id);
       await writeFile(`data/series/${c.clave}.json`, JSON.stringify({ clave: c.clave, id: sel.id, titulo: sel.titulo, ...d }));
-      nuevas[c.clave] = { id: sel.id, titulo: sel.titulo, unidad: sel.unidad };
-      console.log(`✔ ${c.clave} ← ${sel.id} «${sel.titulo}» [${sel.unidad}] ${d.puntos.length} datos, ${d.frec}`);
+      nuevas[c.clave] = { id: sel.id, titulo: sel.titulo, unidad: sel.unidad, descripcion: sel.descripcion };
+      console.log(`✔ ${c.clave} ← ${sel.id} «${sel.titulo}» [${sel.unidad}] ${d.puntos.length} datos, ${d.frec}${sel.descripcion ? `\n     ${sel.descripcion}` : ""}`);
     } catch (e) { console.log(`⚠ ${c.clave}: ${e.message}`); }
     await dormir(250);
   }

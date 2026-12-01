@@ -23,7 +23,7 @@ export function formato(v: number, u: Unidad): string {
     case "%": return `${n(1)}%`;
     case "$": return `$${n(v !== 0 && Math.abs(v) < 100 ? 2 : 0)}`;
     case "usd": return `US$ ${n(0)} M`;
-    case "pesosM": return `$${n(0)} M`;
+    case "pesosM": return Math.abs(v) >= 1e6 ? `$${(v / 1e6).toLocaleString("es-AR", { maximumFractionDigits: 1 })} billones` : `$${n(0)} M`;
     case "millones": return `${n(1)} millones`;
     case "personas": return n(0);
     default: return n(Math.abs(v) < 100 ? 2 : 0);

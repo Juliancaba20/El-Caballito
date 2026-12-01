@@ -1,5 +1,6 @@
 // Convierte los datos completos (data/raw) en "vistas" simples y explicadas -> data/vistas.json
-import { createReadStream, readFileSync, writeFileSync } from "node:fs";
+import { createReadStream, writeFileSync } from "node:fs";
+import { vistasDeSeries } from "./lib-series.mjs";
 import { createGunzip } from "node:zlib";
 import { createInterface } from "node:readline";
 
@@ -285,24 +286,7 @@ for (const v of vistas) {
 }
 
 // ---------- Series de datos.gob.ar (se descargan con scripts/fetch-series.mjs) ----------
-const fmtU = (v, u) => {
-  const n = (d) => v.toLocaleString("es-AR", { maximumFractionDigits: d });
-  return { "%": `${n(1)}%`, $: `$${n(Math.abs(v) < 100 ? 2 : 0)}`, usd: `US$ ${n(0)} M`, pesosM: `$${n(0)} M`, millones: `${n(1)} millones`, num: n(Math.abs(v) < 100 ? 2 : 0) }[u] ?? n(2);
-};
-let configSeries = [];
-try { configSeries = JSON.parse(readFileSync("config/series.json", "utf8")); } catch {}
-for (const c of configSeries) {
-  let d;
-  try { d = JSON.parse(readFileSync(`data/series/${c.clave}.json`, "utf8")); } catch { continue; }
-  if (!d.puntos?.length) continue;
-  const ultimo = d.puntos[d.puntos.length - 1];
-  vistas.push({
-    id: c.clave, seccion: c.seccion, destacado: !!c.destacado, titulo: c.titulo, grafico: c.grafico, unidad: c.unidad, tipo: "lineas", frec: d.frec ?? "mes",
-    fuente: `${d.fuente || "datos.gob.ar"} · Datos Argentina (datos.gob.ar)`,
-    series: [{ nombre: c.titulo, puntos: d.puntos }],
-    frase: c.frase.replace("{x}", ultimo.x).replace("{v}", fmtU(ultimo.y, c.unidad)),
-  });
-}
+vistas.push(...vistasDeSeries());
 
 writeFileSync("data/vistas.json", JSON.stringify({ vistas: vistas.map((v) => ({ ...v, lectura: undefined, frase: typeof v.frase === "function" ? v.frase() : v.frase })) }));
 console.log(`✔ ${vistas.length} vistas generadas`);
