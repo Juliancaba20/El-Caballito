@@ -34,7 +34,11 @@
     "titulo": "Base monetaria",
     "grafico": "Base monetaria (millones de pesos) en función del tiempo",
     "frase": "En {x}, la base monetaria era de {v}.",
-    "buscar": "base monetaria total",
+    "buscar": [
+      "base monetaria total",
+      "base monetaria",
+      "base monetaria circulación monetaria"
+    ],
     "exigir": "base monetaria",
     "excluir": "variaci|porcentaje|ampliada|d[oó]lar",
     "exigirUnidad": "pesos",
@@ -43,14 +47,15 @@
   {
     "clave": "pib",
     "seccion": "actividad-economica",
-    "unidad": "num",
+    "unidad": "pesosM",
     "titulo": "Producto Interno Bruto (PIB)",
-    "grafico": "Producto Interno Bruto (millones de pesos) por trimestre, en función del tiempo",
-    "frase": "En el {x}, el PIB fue de {v} millones de pesos.",
+    "grafico": "Producto Interno Bruto a precios corrientes (sin descontar inflación), por trimestre, en función del tiempo",
+    "frase": "En el {x}, el PIB a precios corrientes fue de {v}.",
     "buscar": "producto interno bruto a precios constantes",
     "exigir": "producto interno bruto|PIB",
     "excluir": "variaci|per c[aá]pita|porcentaje|%|deflactor",
-    "exigirUnidad": "pesos|millones"
+    "exigirUnidad": "pesos|millones",
+    "maxAtrasoDias": 300
   },
   {
     "clave": "salario_minimo",
@@ -82,11 +87,17 @@
     "seccion": "cuentas-del-estado",
     "unidad": "usd",
     "titulo": "Deuda pública",
-    "grafico": "Deuda pública bruta de la Administración Central (millones de dólares) en función del tiempo",
+    "grafico": "Deuda pública bruta en función del tiempo",
     "frase": "En {x}, la deuda pública bruta era de {v}.",
-    "buscar": "deuda pública bruta",
+    "buscar": [
+      "deuda pública bruta",
+      "deuda bruta administración central",
+      "stock de deuda pública",
+      "deuda del sector público nacional"
+    ],
     "exigir": "deuda",
-    "excluir": "variaci|porcentaje|pib|inter[eé]s|vencimiento|provincia|municipal",
-    "exigirUnidad": "d[oó]lar|usd|millones"
+    "excluir": "variaci|porcentaje|pib|inter[eé]s|vencimiento|provincia|municipal|garant",
+    "exigirUnidad": "d[oó]lar|usd|pesos|millones",
+    "unidadAuto": true
   }
 ]

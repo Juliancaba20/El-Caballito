@@ -16,14 +16,19 @@ export function vistasDeSeries() {
     let d;
     try { d = JSON.parse(readFileSync(`data/series/${c.clave}.json`, "utf8")); } catch { continue; }
     if (!d.puntos?.length) continue;
-    const k = c.escala ?? 1;
+    let k = c.escala ?? 1, unidad = c.unidad;
+    if (c.unidadAuto) { // la unidad se deduce de la que declara la API
+      const a = d.unidadApi ?? "";
+      if (/pesos/i.test(a)) { unidad = "pesosM"; k = /miles de millones/i.test(a) ? 1000 : /miles de pesos/i.test(a) ? 0.001 : 1; }
+      else if (/d[oó]lar|usd|u\$s/i.test(a)) { unidad = "usd"; k = /miles de millones/i.test(a) ? 1000 : /miles de/i.test(a) ? 0.001 : 1; }
+    }
     const puntos = d.puntos.map((p) => ({ x: p.x, y: Math.round(p.y * k * 100) / 100 }));
     const ultimo = puntos[puntos.length - 1];
     vistas.push({
-      id: c.clave, seccion: c.seccion, destacado: !!c.destacado, titulo: c.titulo, grafico: c.grafico, unidad: c.unidad, tipo: "lineas", frec: d.frec ?? "mes",
+      id: c.clave, seccion: c.seccion, destacado: !!c.destacado, titulo: c.titulo, grafico: c.grafico, unidad, tipo: "lineas", frec: d.frec ?? "mes",
       fuente: `${d.fuente || "datos.gob.ar"} · Datos Argentina (datos.gob.ar)`,
       series: [{ nombre: c.titulo, puntos }],
-      frase: c.frase.replace("{x}", ultimo.x).replace("{v}", fmtU(ultimo.y, c.unidad)),
+      frase: c.frase.replace("{x}", ultimo.x).replace("{v}", fmtU(ultimo.y, unidad)),
     });
   }
   return vistas;

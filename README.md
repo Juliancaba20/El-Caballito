@@ -19,6 +19,9 @@ npm run dev
 La actualización diaria corre en GitHub Actions (secreto `INDEC_API_TOKEN`) y solo guarda cambios si los datos cambiaron.
 El sitio nunca consulta al INDEC: lee los archivos guardados. El Explorador de series sí consulta datos.gob.ar, con caché de un día.
 
+## Actualizar el proyecto con una versión nueva
+Antes de copiar los archivos nuevos, ejecute `npm run limpiar` (borra carpetas que ya no se usan, como `app/[seccion]` y `app/catalogo`). Windows no elimina lo viejo al copiar encima, y esas carpetas hacen fallar la compilación en Vercel. No toque `data`, `config`, `.git` ni `.env.local`.
+
 ## Seguridad
 El token es personal. Va solo en `.env.local` y en los *Secrets* de GitHub. Nunca en el código.
 
