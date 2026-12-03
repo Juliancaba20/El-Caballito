@@ -1,0 +1,3 @@
+Fuente de los mapas: github.com/mgaitan/departamentos_argentina (basado en el SIG 250 del Instituto Geográfico Nacional).
+Los trazados de public/geo/ se generan con scripts/geo/generar-geometria.mjs (solo hace falta repetirlo si cambia esta fuente).
+Los departamentos creados después de esta versión (Lezama, Tolhuin, Antártida Argentina) no tienen polígono y se muestran sin color.

@@ -9,7 +9,8 @@ export const secciones: Seccion[] = [
   { slug: "trabajo-y-pobreza", titulo: "Trabajo y pobreza", resumen: "Pobreza, indigencia, desocupación, empleo formal e informal y salarios." },
   { slug: "poblacion", titulo: "Población", resumen: "Habitantes por provincia y departamento, y proyecciones a futuro." },
   { slug: "obras-publicas", titulo: "Obras públicas", resumen: "Cómo cambian los costos de las obras del Estado." },
-  { slug: "dolar-y-reservas", titulo: "Dólar y reservas", resumen: "Cotización del dólar oficial, reservas del Banco Central y base monetaria." },
+  { slug: "dolar-y-reservas", titulo: "Dólar y reservas", resumen: "Dólar oficial y paralelos día a día, comparación con la inflación, reservas y compras de dólares del Banco Central." },
+  { slug: "dinero-y-tasas", titulo: "Dinero y tasas", resumen: "Base monetaria, tasas de interés, depósitos, préstamos, riesgo país e inflación esperada." },
   { slug: "cuentas-del-estado", titulo: "Cuentas del Estado", resumen: "Recaudación de impuestos y deuda pública." },
 ];
 

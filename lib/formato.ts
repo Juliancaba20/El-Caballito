@@ -10,7 +10,9 @@ export type Vista = {
   frase: string; // el dato concreto más reciente
   fuente?: string;
   unidad: Unidad;
-  tipo: "lineas" | "barras";
+  tipo: "lineas" | "barras" | "mapa";
+  nivel?: "provincias" | "departamentos";
+  indicadores?: { id: string; titulo: string; unidad: Unidad; valores: Record<string, number> }[];
   frec?: Frecuencia;
   series?: { nombre: string; puntos: Punto[] }[];
   barras?: { nombre: string; valor: number }[];

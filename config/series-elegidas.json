@@ -1,20 +1,92 @@
 {
   "dolar_oficial": {
-    "id": "tc_usd_ibcambio_ev13",
-    "titulo": "tc_ars_dolar_ibcambio_electronico_venta_13hs",
-    "unidad": "Pesos corrientes",
-    "descripcion": "Tipo de cambio ARS/USD. IB Cambio. Electronico. Venta. 13hs."
+    "id": "175.1_DR_REFE500_0_0_25",
+    "titulo": "dolar_referencia_com_3500",
+    "unidad": "Pesos",
+    "descripcion": "Dólar Referencia Comunicación \"A\" 3500 (Mayorista)"
   },
   "base_monetaria": {
-    "id": "331.2_RESCATE_CUDAS__5",
-    "titulo": "rescate_cuasimonedas",
-    "unidad": "En millones de pesos",
-    "descripcion": "Rescate de Cuasimonedas"
+    "id": "90.1_BMCMT_0_0_42",
+    "titulo": "base_monetaria_circulacion_monetaria_total",
+    "unidad": "Millones de pesos",
+    "descripcion": "Base monetaria. Circulación monetaria total. Promedios mensuales en millones de pesos"
   },
   "pib": {
-    "id": "213.1_PAGRIC_UNO_0_0_23",
-    "titulo": "pib_agric_ganado_vacuno",
+    "id": "166.2_PPIB_0_0_3",
+    "titulo": "pib",
+    "unidad": "Millones de Pesos",
+    "descripcion": "Producto interno bruto"
+  },
+  "reservas": {
+    "id": "92.2_RESERVAS_IRES_0_0_32_40",
+    "titulo": "reservas_internacionales_dolares",
+    "unidad": "Millones de dólares",
+    "descripcion": "Reservas internacionales del BCRA, en millones de dólares"
+  },
+  "tasa_badlar": {
+    "id": "89.1_TIB_0_0_20",
+    "titulo": "tasas_interes_badlar",
+    "unidad": "Porcentaje (0-100)",
+    "descripcion": "Tasas de interés publicadas por el BCRA. Badlar.  En porcentaje"
+  },
+  "depositos_privados": {
+    "id": "90.1_DTPPRI_0_0_31",
+    "titulo": "depositos_totales_pesos_privado",
     "unidad": "Millones de pesos",
-    "descripcion": "PIB Agrícola. Ganado Vacuno"
+    "descripcion": "Depósitos del sector privado y del sector público. Sector privado"
+  },
+  "recaudacion": {
+    "id": "172.3_TL_RECAION_M_0_0_17",
+    "titulo": "total_recaudacion",
+    "unidad": "Millones de pesos",
+    "descripcion": "Total recaudación. Anuales"
+  },
+  "resultado_primario": {
+    "id": "452.3_RESULTADO_RIO_0_M_18_54",
+    "titulo": "resultado_primario",
+    "unidad": "Millones de pesos",
+    "descripcion": "IMIG. Resultado primario"
+  },
+  "petroleo": {
+    "id": "365.3_PRODUCCION_SA__35",
+    "titulo": "produccion_petroleo_crudo_ypf_sa",
+    "unidad": "Metros Cúbicos",
+    "descripcion": "Producción de Petróleo Crudo YPF S.A."
+  },
+  "gas": {
+    "id": "364.3_PRODUCCIoNRAL__25",
+    "titulo": "produccion_gas_natural",
+    "unidad": "En millones de metros cúbicos",
+    "descripcion": "Producción de Gas Natural"
+  },
+  "energia_electrica": {
+    "id": "367.3_EMPRESA_JU_SA__29",
+    "titulo": "empresa_jujenia_de_energia_sa",
+    "unidad": "GWh",
+    "descripcion": "Demanda por Distribuidora (Principales Empresas) EMPRESA JUJENIA DE ENERGIA SA"
+  },
+  "cemento": {
+    "id": "38.3_CEM_1994_M_7",
+    "titulo": "cemento",
+    "unidad": "Miles de toneladas",
+    "descripcion": "Ventas al mercado interno de Producción Nacional de cemento en miles de toneladas"
+  },
+  "salario_minimo": {
+    "id": "57.1_SMVMM_0_M_34",
+    "titulo": "salario_minimo_vital_movil_mensual",
+    "unidad": "Pesos corrientes",
+    "descripcion": "Salario mínimo, vital y móvil desde 1988. Mensual. Pesos corrientes."
+  },
+  "haber_minimo": {
+    "id": "58.1_MP_0_M_13",
+    "titulo": "mensual_pesos",
+    "unidad": "Pesos corrientes",
+    "descripcion": "Haber mínimo jubilatorio en pesos desde 1971"
+  },
+  "trabajo_registrado": {
+    "id": "186.3_JUBILACIONINO_0_0_53",
+    "titulo": "jubilaciones_pensiones_sist_int_previsional_argentino",
+    "unidad": "Millones de pesos",
+    "descripcion": "GPN en Jubilaciones y Pensiones del SIPA. Devengado mensual ."
   }
 }

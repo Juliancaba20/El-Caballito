@@ -7,11 +7,28 @@
     "titulo": "Dólar oficial",
     "grafico": "Cotización del dólar oficial (pesos por dólar, último valor de cada mes) en función del tiempo",
     "frase": "En {x}, el dólar oficial cerró a {v}.",
-    "preferido": "168.1_T_CAMBIOR_D_0_0_26",
-    "buscar": "tipo de cambio de referencia",
-    "exigir": "tipo de cambio|d[oó]lar",
-    "excluir": "euro|real |yuan|futuro|impl[ií]cito|variaci",
-    "exigirUnidad": "pesos"
+    "preferido": [
+      "175.1_DR_REFE500_0_0_25"
+    ],
+    "buscar": [
+      "dólar referencia comunicación A 3500",
+      "tipo de cambio de referencia"
+    ],
+    "exigir": "referencia|3500|mayorista",
+    "excluir": "ibcambio|blue|ccl|mep|contado|bolsa|paralelo|euro|futuro|minorista|billete|real |yuan|impl[ií]cito|variaci",
+    "exigirUnidad": "pesos",
+    "diario": true,
+    "variacion": "porcentual",
+    "nombreDiario": {
+      "sujeto": "el dólar oficial",
+      "sube": "subió",
+      "baja": "bajó"
+    },
+    "tituloDiario": "Dólar oficial, día a día",
+    "graficoDiario": "Cotización diaria del dólar oficial (pesos por dólar, Comunicación A 3500 del BCRA), últimos dos años, en función del tiempo",
+    "fraseDiario": "El último dato ({x}) es de {v} por dólar.",
+    "tituloVariacion": "Variación diaria del dólar oficial",
+    "graficoVariacion": "Variación porcentual diaria del dólar oficial respecto del día anterior, en función del tiempo"
   },
   {
     "clave": "reservas",
@@ -21,15 +38,127 @@
     "titulo": "Reservas internacionales",
     "grafico": "Reservas internacionales del Banco Central (millones de dólares, último valor de cada mes) en función del tiempo",
     "frase": "En {x}, las reservas internacionales del Banco Central eran de {v}.",
-    "preferido": "92.2_RESERVAS_IRES_0_0_32_40",
-    "buscar": "reservas internacionales del BCRA",
+    "preferido": [
+      "92.2_RESERVAS_IRES_0_0_32_40"
+    ],
+    "buscar": [
+      "reservas internacionales del BCRA",
+      "reservas internacionales dólares"
+    ],
     "exigir": "reservas internacionales",
-    "excluir": "variaci|porcentaje",
-    "exigirUnidad": "d[oó]lar|usd|millones"
+    "excluir": "variaci|porcentaje|pasivo|fortalec|dep[oó]sito|prom|mensual_de",
+    "exigirUnidad": "d[oó]lar|usd",
+    "diario": true,
+    "variacion": "absoluta",
+    "nombreDiario": {
+      "sujeto": "las reservas internacionales",
+      "sube": "subieron",
+      "baja": "bajaron"
+    },
+    "tituloDiario": "Reservas internacionales, día a día",
+    "graficoDiario": "Reservas internacionales del Banco Central (millones de dólares), valor diario de los últimos dos años, en función del tiempo",
+    "fraseDiario": "El último dato ({x}) es de {v}.",
+    "tituloVariacion": "Variación diaria de las reservas",
+    "graficoVariacion": "Variación diaria de las reservas internacionales (millones de dólares) respecto del día anterior, en función del tiempo"
+  },
+  {
+    "clave": "compras_bcra",
+    "seccion": "dolar-y-reservas",
+    "unidad": "usd",
+    "titulo": "Compras de dólares del Banco Central",
+    "grafico": "Compras netas de divisas del Banco Central en el mercado de cambios ({u}; los valores negativos son ventas), en función del tiempo",
+    "frase": "En {x}, las compras netas de divisas del Banco Central fueron de {v} (un valor negativo significa ventas netas).",
+    "buscar": [
+      "compras netas del BCRA en el mercado de cambios",
+      "compras de divisas del BCRA",
+      "intervención del BCRA en el mercado de cambios",
+      "compra venta de divisas BCRA"
+    ],
+    "exigir": "(compras?|intervenci).*(neta|bcra|banco central|divisas)|(neta|bcra|banco central).*(compras?|intervenci)",
+    "excluir": "variaci|porcentaje|%|futuro|_ia|bono|t[ií]tulo|lebac|leliq|pase|oro|licitaci|inmueble|cripto|acumulad|blue|oficial|referencia|minorista|mayorista|cotizaci|tc_|tipo_de_cambio|dolar_|d[oó]lar",
+    "exigirUnidad": "d[oó]lar|usd|millones|u\\$s",
+    "unidadAuto": true,
+    "minPuntos": 12,
+    "exigirTitulo": "compra|neta|interven"
+  },
+  {
+    "clave": "dolar_blue",
+    "seccion": "dolar-y-reservas",
+    "unidad": "$",
+    "titulo": "Dólar blue",
+    "grafico": "Cotización del dólar blue (pesos por dólar, último valor de cada mes) en función del tiempo",
+    "frase": "En {x}, el dólar blue cerró a {v}.",
+    "diario": true,
+    "variacion": "porcentual",
+    "nombreDiario": {
+      "sujeto": "el dólar blue",
+      "sube": "subió",
+      "baja": "bajó"
+    },
+    "tituloDiario": "Dólar blue, día a día",
+    "graficoDiario": "Cotización diaria del dólar blue (pesos por dólar), últimos dos años, en función del tiempo",
+    "tituloVariacion": "Variación diaria del dólar blue",
+    "graficoVariacion": "Variación porcentual diaria del dólar blue respecto del día anterior, en función del tiempo",
+    "buscar": [
+      "dólar blue",
+      "dólar informal",
+      "dólar paralelo"
+    ],
+    "exigir": "blue|informal|paralelo",
+    "excluir": "variaci|brecha|porcent|_ia|ia$|euro|real",
+    "exigirUnidad": "pesos",
+    "minPuntos": 24
+  },
+  {
+    "clave": "dolar_ccl",
+    "seccion": "dolar-y-reservas",
+    "unidad": "$",
+    "titulo": "Dólar CCL (contado con liquidación)",
+    "grafico": "Cotización del dólar contado con liquidación (pesos por dólar, último valor de cada mes) en función del tiempo",
+    "frase": "En {x}, el dólar contado con liquidación cerró a {v}.",
+    "buscar": [
+      "dólar contado con liquidación",
+      "dólar ccl"
+    ],
+    "exigir": "contado con liqui|\\bccl\\b",
+    "excluir": "variaci|brecha|porcent|_ia|ia$",
+    "exigirUnidad": "pesos",
+    "minPuntos": 24
+  },
+  {
+    "clave": "dolar_mep",
+    "seccion": "dolar-y-reservas",
+    "unidad": "$",
+    "titulo": "Dólar MEP",
+    "grafico": "Cotización del dólar MEP o bolsa (pesos por dólar, último valor de cada mes) en función del tiempo",
+    "frase": "En {x}, el dólar MEP cerró a {v}.",
+    "buscar": [
+      "dólar mep",
+      "dólar bolsa"
+    ],
+    "exigir": "\\bmep\\b|d[oó]lar bolsa",
+    "excluir": "variaci|brecha|porcent|_ia|ia$",
+    "exigirUnidad": "pesos",
+    "minPuntos": 24
+  },
+  {
+    "clave": "tcrm",
+    "seccion": "dolar-y-reservas",
+    "unidad": "num",
+    "titulo": "Tipo de cambio real multilateral",
+    "grafico": "Índice de tipo de cambio real multilateral (base 17-12-2015 = 100) en función del tiempo",
+    "frase": "En {x}, el índice de tipo de cambio real multilateral era de {v}.",
+    "buscar": [
+      "índice de tipo de cambio real multilateral",
+      "tipo de cambio real multilateral"
+    ],
+    "exigir": "tipo de cambio real|itcrm",
+    "excluir": "discontinuada|2001|variaci|bilateral|brasil|estados unidos|china",
+    "minPuntos": 12
   },
   {
     "clave": "base_monetaria",
-    "seccion": "dolar-y-reservas",
+    "seccion": "dinero-y-tasas",
     "unidad": "pesosM",
     "titulo": "Base monetaria",
     "grafico": "Base monetaria (millones de pesos) en función del tiempo",
@@ -37,37 +166,127 @@
     "buscar": [
       "base monetaria total",
       "base monetaria",
-      "base monetaria circulación monetaria"
+      "agregados monetarios base monetaria",
+      "base monetaria promedio mensual"
     ],
     "exigir": "base monetaria",
-    "excluir": "variaci|porcentaje|ampliada|d[oó]lar",
+    "excluir": "variaci|porcentaje|ampliada|d[oó]lar|rescate|cuasi|factor|explicaci|contrapartida|encaje|dep[oó]sito",
     "exigirUnidad": "pesos",
-    "escala": 0.001
+    "unidadAuto": true
   },
   {
-    "clave": "pib",
-    "seccion": "actividad-economica",
+    "clave": "tasa_badlar",
+    "seccion": "dinero-y-tasas",
+    "unidad": "%",
+    "titulo": "Tasa BADLAR",
+    "grafico": "Tasa de interés BADLAR de bancos privados (% anual) en función del tiempo",
+    "frase": "En {x}, la tasa BADLAR era de {v} anual.",
+    "buscar": [
+      "tasa badlar bancos privados",
+      "badlar"
+    ],
+    "exigir": "badlar",
+    "excluir": "variaci|d[oó]lar|usd",
+    "exigirUnidad": "porcent|%|tasa|tna|anual",
+    "minPuntos": 12
+  },
+  {
+    "clave": "tasa_politica",
+    "seccion": "dinero-y-tasas",
+    "unidad": "%",
+    "titulo": "Tasa de política monetaria",
+    "grafico": "Tasa de interés de referencia del Banco Central (% anual) en función del tiempo",
+    "frase": "En {x}, la tasa de referencia del Banco Central era de {v} anual.",
+    "buscar": [
+      "tasa de política monetaria",
+      "tasa de pases BCRA",
+      "tasa de interés de referencia BCRA",
+      "tasa leliq"
+    ],
+    "exigir": "pol[ií]tica monetaria|leliq|pases|tasa de referencia",
+    "excluir": "variaci|d[oó]lar|usd|efectiva mensual|pasivos|activos|dep[oó]sito",
+    "exigirUnidad": "porcent|%|tasa|tna|anual",
+    "minPuntos": 12
+  },
+  {
+    "clave": "depositos_privados",
+    "seccion": "dinero-y-tasas",
     "unidad": "pesosM",
-    "titulo": "Producto Interno Bruto (PIB)",
-    "grafico": "Producto Interno Bruto a precios corrientes (sin descontar inflación), por trimestre, en función del tiempo",
-    "frase": "En el {x}, el PIB a precios corrientes fue de {v}.",
-    "buscar": "producto interno bruto a precios constantes",
-    "exigir": "producto interno bruto|PIB",
-    "excluir": "variaci|per c[aá]pita|porcentaje|%|deflactor",
-    "exigirUnidad": "pesos|millones",
-    "maxAtrasoDias": 300
+    "titulo": "Depósitos en pesos del sector privado",
+    "grafico": "Depósitos en pesos del sector privado (millones de pesos) en función del tiempo",
+    "frase": "En {x}, los depósitos en pesos del sector privado eran de {v}.",
+    "buscar": [
+      "depósitos en pesos del sector privado",
+      "depósitos totales sector privado pesos"
+    ],
+    "exigir": "dep[oó]sito",
+    "exigirTitulo": "privad|total",
+    "excluir": "variaci|porcentaje|%|d[oó]lar|usd|_ia|ia$|plazo|vista|caja|cuenta|gobierno|p[uú]blico|encaje",
+    "exigirUnidad": "pesos",
+    "unidadAuto": true,
+    "minPuntos": 12
   },
   {
-    "clave": "salario_minimo",
-    "seccion": "trabajo-y-pobreza",
-    "unidad": "$",
-    "titulo": "Salario mínimo, vital y móvil",
-    "grafico": "Salario mínimo, vital y móvil (pesos por mes) en función del tiempo",
-    "frase": "En {x}, el salario mínimo, vital y móvil era de {v} por mes.",
-    "buscar": "salario mínimo vital y móvil",
-    "exigir": "salario m[ií]nimo",
-    "excluir": "variaci|porcentaje|real|hora|d[ií]a",
-    "exigirUnidad": "pesos"
+    "clave": "prestamos_privados",
+    "seccion": "dinero-y-tasas",
+    "unidad": "pesosM",
+    "titulo": "Préstamos en pesos al sector privado",
+    "grafico": "Préstamos en pesos al sector privado (millones de pesos) en función del tiempo",
+    "frase": "En {x}, los préstamos en pesos al sector privado eran de {v}.",
+    "buscar": [
+      "préstamos en pesos al sector privado",
+      "préstamos totales sector privado pesos"
+    ],
+    "exigir": "pr[eé]stamo",
+    "exigirTitulo": "privad|total",
+    "excluir": "variaci|porcentaje|%|d[oó]lar|usd|_ia|ia$|tarjeta|documento|hipotec|prendari|personal|adelanto|gobierno|p[uú]blico|financier",
+    "exigirUnidad": "pesos",
+    "unidadAuto": true,
+    "minPuntos": 12
+  },
+  {
+    "clave": "riesgo_pais",
+    "seccion": "dinero-y-tasas",
+    "unidad": "num",
+    "titulo": "Riesgo país",
+    "grafico": "Riesgo país de la Argentina (puntos básicos, índice EMBI) en función del tiempo",
+    "frase": "En {x}, el riesgo país era de {v} puntos básicos.",
+    "diario": true,
+    "variacion": "absoluta",
+    "nombreDiario": {
+      "sujeto": "el riesgo país",
+      "sube": "subió",
+      "baja": "bajó"
+    },
+    "tituloDiario": "Riesgo país, día a día",
+    "graficoDiario": "Riesgo país de la Argentina (puntos básicos), últimos dos años, en función del tiempo",
+    "tituloVariacion": "Variación diaria del riesgo país",
+    "graficoVariacion": "Variación diaria del riesgo país (puntos básicos) respecto del día anterior, en función del tiempo",
+    "buscar": [
+      "riesgo país embi argentina",
+      "riesgo país"
+    ],
+    "exigir": "riesgo pa[ií]s|embi",
+    "excluir": "variaci|porcent|brasil|mexico|latam|chile|colombia|promedio|_ia|peru",
+    "minPuntos": 24,
+    "sufijoCambio": " puntos básicos"
+  },
+  {
+    "clave": "rem_inflacion",
+    "seccion": "dinero-y-tasas",
+    "unidad": "%",
+    "titulo": "Inflación esperada por el mercado (REM)",
+    "grafico": "Inflación esperada por los analistas del mercado (REM del Banco Central, mediana) en función del tiempo",
+    "frase": "En {x}, los analistas esperaban una inflación de {v} (REM, mediana).",
+    "buscar": [
+      "expectativas de inflación REM mediana",
+      "relevamiento de expectativas de mercado inflación",
+      "REM inflación esperada"
+    ],
+    "exigir": "(rem|expectativa).*(inflaci|ipc|precio)|(inflaci|ipc).*(rem|expectativa)",
+    "excluir": "variaci|pbi|pib|tipo de cambio|d[oó]lar|tasa|desempleo|desocupaci|aleatorio|desv[ií]o|m[aá]ximo|m[ií]nimo|percentil",
+    "exigirUnidad": "porcent|%",
+    "minPuntos": 12
   },
   {
     "clave": "recaudacion",
@@ -76,28 +295,219 @@
     "titulo": "Recaudación tributaria",
     "grafico": "Recaudación tributaria nacional total (millones de pesos) en función del tiempo",
     "frase": "En {x}, la recaudación tributaria nacional fue de {v}.",
-    "buscar": "recaudación tributaria nacional total",
+    "preferido": [
+      "172.3_TL_RECAION_M_0_0_17"
+    ],
+    "buscar": [
+      "recaudación tributaria nacional total",
+      "total recaudación"
+    ],
     "exigir": "recaudaci[oó]n",
-    "excluir": "dga|dgi|dgsss|subtotal|iva|ganancias|combustible|derechos|aduan|seguridad|provincia|variaci|porcentaje|coparticip",
+    "exigirTitulo": "total",
+    "excluir": "dga|dgi|dgsss|subtotal|iva|ganancias|combustible|derechos|aduan|seguridad|provincia|variaci|porcentaje|coparticip|_ia",
+    "exigirUnidad": "pesos"
+  },
+  {
+    "clave": "resultado_primario",
+    "seccion": "cuentas-del-estado",
+    "unidad": "pesosM",
+    "titulo": "Resultado primario del sector público",
+    "grafico": "Resultado primario del sector público nacional (millones de pesos; positivo = superávit, negativo = déficit) en función del tiempo",
+    "frase": "En {x}, el resultado primario fue de {v}.",
+    "buscar": [
+      "resultado primario sector público nacional",
+      "resultado primario base caja"
+    ],
+    "exigir": "resultado primario",
+    "excluir": "variaci|porcentaje|%|pib|acumulado|provincia|financiero",
     "exigirUnidad": "pesos",
-    "exigirTitulo": "total"
+    "unidadAuto": true
   },
   {
     "clave": "deuda_publica",
     "seccion": "cuentas-del-estado",
     "unidad": "usd",
     "titulo": "Deuda pública",
-    "grafico": "Deuda pública bruta en función del tiempo",
+    "grafico": "Deuda pública bruta ({u}) en función del tiempo",
     "frase": "En {x}, la deuda pública bruta era de {v}.",
     "buscar": [
       "deuda pública bruta",
       "deuda bruta administración central",
       "stock de deuda pública",
-      "deuda del sector público nacional"
+      "deuda del gobierno nacional",
+      "deuda pública nacional stock"
     ],
     "exigir": "deuda",
-    "excluir": "variaci|porcentaje|pib|inter[eé]s|vencimiento|provincia|municipal|garant",
+    "excluir": "variaci|porcentaje|pib|inter[eé]s|vencimiento|provincia|municipal|garant|servicio|sociedades|hogares|banco central|privad",
     "exigirUnidad": "d[oó]lar|usd|pesos|millones",
-    "unidadAuto": true
+    "unidadAuto": true,
+    "maxAtrasoDias": 400,
+    "minPuntos": 8
+  },
+  {
+    "clave": "pib",
+    "seccion": "actividad-economica",
+    "unidad": "pesosM",
+    "titulo": "Producto Interno Bruto (PIB)",
+    "grafico": "Producto Interno Bruto a precios corrientes (sin descontar inflación), por trimestre, en función del tiempo",
+    "frase": "En el {x}, el PIB a precios corrientes fue de {v}.",
+    "preferido": [
+      "166.2_PPIB_0_0_3"
+    ],
+    "buscar": [
+      "producto interno bruto precios corrientes",
+      "pib precios de mercado"
+    ],
+    "exigir": "producto interno bruto|^pib",
+    "exigirTitulo": "^pib($|_)",
+    "excluir": "agric|ganad|vacuno|pesca|miner|manufact|indust|comerc|constru|transp|electric|financ|inmobil|admin|ense[nñ]|salud|servic|hotel|rama|sector|per_c|deflact|var|porcentaje|%|_ia",
+    "exigirUnidad": "pesos|millones",
+    "maxAtrasoDias": 450
+  },
+  {
+    "clave": "petroleo",
+    "seccion": "actividad-economica",
+    "unidad": "num",
+    "titulo": "Producción de petróleo",
+    "grafico": "Producción de petróleo crudo ({u}) en función del tiempo",
+    "frase": "En {x}, la producción de petróleo fue de {v} ({u}).",
+    "buscar": [
+      "producción de petróleo crudo",
+      "producción de petróleo"
+    ],
+    "exigir": "petr[oó]leo",
+    "exigirTitulo": "petr[oó]leo|crudo",
+    "excluir": "variaci|porcentaje|precio|exporta|importa|refina|derivado|ia$|_ia|consumo|reservas|pozo",
+    "exigirUnidad": "barril|metro|m3|miles|litro",
+    "minPuntos": 12
+  },
+  {
+    "clave": "gas",
+    "seccion": "actividad-economica",
+    "unidad": "num",
+    "titulo": "Producción de gas natural",
+    "grafico": "Producción de gas natural ({u}) en función del tiempo",
+    "frase": "En {x}, la producción de gas natural fue de {v} ({u}).",
+    "buscar": [
+      "producción de gas natural",
+      "producción gas"
+    ],
+    "exigir": "gas natural|^gas|_gas",
+    "exigirTitulo": "gas",
+    "excluir": "variaci|porcentaje|precio|exporta|importa|consumo|reservas|pozo|ia$|_ia|licuado|glp|gnc|distribu",
+    "exigirUnidad": "metro|m3|miles|mm3|millones",
+    "minPuntos": 12
+  },
+  {
+    "clave": "energia_electrica",
+    "seccion": "actividad-economica",
+    "unidad": "num",
+    "titulo": "Demanda de energía eléctrica",
+    "grafico": "Demanda de energía eléctrica ({u}) en función del tiempo",
+    "frase": "En {x}, la demanda de energía eléctrica fue de {v} ({u}).",
+    "buscar": [
+      "demanda de energía eléctrica",
+      "demanda total energía eléctrica cammesa"
+    ],
+    "exigir": "demanda.*(energ|el[eé]ctric)|energ.*demanda",
+    "excluir": "variaci|porcentaje|potencia|m[aá]xima|precio|residencial|comercial|industrial|ia$|_ia|regi[oó]n",
+    "exigirUnidad": "gwh|mwh|energ|kwh",
+    "minPuntos": 12
+  },
+  {
+    "clave": "patentamientos",
+    "seccion": "actividad-economica",
+    "unidad": "num",
+    "titulo": "Patentamientos de autos",
+    "grafico": "Patentamientos de vehículos automotores ({u}) en función del tiempo",
+    "frase": "En {x}, se patentaron {v} vehículos.",
+    "buscar": [
+      "patentamientos de vehículos automotores",
+      "patentamientos autos 0km"
+    ],
+    "exigir": "patentamiento|inscripciones",
+    "excluir": "variaci|porcentaje|moto|camion|maquinaria|provincia|ia$|_ia",
+    "minPuntos": 12
+  },
+  {
+    "clave": "cemento",
+    "seccion": "actividad-economica",
+    "unidad": "num",
+    "titulo": "Despachos de cemento",
+    "grafico": "Despachos de cemento portland ({u}) en función del tiempo",
+    "frase": "En {x}, se despacharon {v} ({u}) de cemento.",
+    "buscar": [
+      "despachos de cemento portland",
+      "despachos cemento"
+    ],
+    "exigir": "cemento",
+    "excluir": "variaci|porcentaje|precio|importa|exporta|ia$|_ia|provincia|granel|bolsa",
+    "exigirUnidad": "tonelada|miles|toneladas",
+    "minPuntos": 12
+  },
+  {
+    "clave": "salario_minimo",
+    "seccion": "trabajo-y-pobreza",
+    "unidad": "$",
+    "titulo": "Salario mínimo, vital y móvil",
+    "grafico": "Salario mínimo, vital y móvil (pesos por mes) en función del tiempo",
+    "frase": "En {x}, el salario mínimo, vital y móvil era de {v} por mes.",
+    "preferido": [
+      "57.1_SMVMM_0_M_34"
+    ],
+    "buscar": [
+      "salario mínimo vital y móvil mensual",
+      "salario mínimo vital y móvil"
+    ],
+    "exigir": "salario m[ií]nimo",
+    "excluir": "variaci|porcentaje|real|hora|diario|d[ií]a|_ia",
+    "exigirUnidad": "pesos"
+  },
+  {
+    "clave": "haber_minimo",
+    "seccion": "trabajo-y-pobreza",
+    "unidad": "$",
+    "titulo": "Haber mínimo jubilatorio",
+    "grafico": "Haber mínimo jubilatorio (pesos por mes) en función del tiempo",
+    "frase": "En {x}, el haber mínimo jubilatorio era de {v} por mes.",
+    "buscar": [
+      "haber mínimo jubilatorio",
+      "jubilación mínima",
+      "haber mínimo garantizado"
+    ],
+    "exigir": "haber m[ií]nimo|jubilaci[oó]n m[ií]nima|prestaci[oó]n m[ií]nima",
+    "excluir": "variaci|porcentaje|real|bono|_ia|m[aá]ximo|medio|promedio",
+    "exigirUnidad": "pesos",
+    "minPuntos": 12
+  },
+  {
+    "clave": "trabajo_registrado",
+    "seccion": "trabajo-y-pobreza",
+    "unidad": "num",
+    "titulo": "Trabajadores registrados",
+    "grafico": "Trabajadores registrados en el sistema de seguridad social ({u}) en función del tiempo",
+    "frase": "En {x}, había {v} trabajadores registrados ({u}).",
+    "buscar": [
+      "trabajadores registrados sipa total",
+      "trabajo registrado total puestos de trabajo"
+    ],
+    "exigir": "registrad|sipa",
+    "excluir": "variaci|porcentaje|monotribut|aut[oó]nomo|dom[eé]stico|p[uú]blico|privado|sexo|rama|provincia|salario|remuneraci|_ia",
+    "minPuntos": 12
+  },
+  {
+    "clave": "terminos_intercambio",
+    "seccion": "comercio-exterior",
+    "unidad": "num",
+    "titulo": "Términos de intercambio",
+    "grafico": "Términos de intercambio (índice) en función del tiempo",
+    "frase": "En {x}, el índice de términos de intercambio era de {v}.",
+    "buscar": [
+      "términos de intercambio",
+      "índice de términos del intercambio"
+    ],
+    "exigir": "t[eé]rminos del? intercambio",
+    "excluir": "variaci|porcentaje|_ia|ia$|regi[oó]n|pa[ií]s",
+    "minPuntos": 12
   }
 ]

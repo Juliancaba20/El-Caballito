@@ -1,6 +1,6 @@
 // Convierte los datos completos (data/raw) en "vistas" simples y explicadas -> data/vistas.json
 import { createReadStream, writeFileSync } from "node:fs";
-import { vistasDeSeries } from "./lib-series.mjs";
+import { vistasDeSeries, vistasDerivadas } from "./lib-series.mjs";
 import { createGunzip } from "node:zlib";
 import { createInterface } from "node:readline";
 
@@ -245,6 +245,33 @@ agregar({ id: "crecimiento_deptos", seccion: "poblacion", titulo: "¿Dónde crec
   lectura: "Cada barra es cuánto aumentaría la población de ese lugar en nueve años, según las proyecciones del INDEC." });
 
 
+// ---------- MAPAS (provincias y departamentos) ----------
+const redond = (v, d = 1) => Math.round(v * 10 ** d) / 10 ** d;
+const edadMin = (nom) => { const m = /^(\d+)/.exec(nom ?? ""); return m ? Number(m[1]) : null; };
+const prAll = await cargar("proyecciones_poblacion_jurisdiccion_2022_2040", (r) => num(r.poblacion) && ["2026", "2040"].includes(r.fecha));
+const pr = {};
+for (const r of prAll) {
+  const e = (pr[r.jurisdiccion_cod] ??= { a: 0, b: 0, may: 0, nombre: r.jurisdiccion_nom });
+  if (r.fecha === "2026") { e.a += r.poblacion; if ((edadMin(r.edad_nom) ?? 0) >= 65) e.may += r.poblacion; } else e.b += r.poblacion;
+}
+const deMapa = (obj, f) => Object.fromEntries(Object.entries(obj).map(([c, e]) => [c, f(e)]));
+const topP = Object.values(pr).sort((a, b) => b.a - a.a)[0];
+agregar({ id: "mapa_provincias", seccion: "poblacion", tipo: "mapa", nivel: "provincias", unidad: "personas",
+  indicadores: [
+    { id: "pob", titulo: "Población 2026", unidad: "personas", valores: deMapa(pr, (e) => e.a) },
+    { id: "crec", titulo: "Cambio proyectado 2026-2040", unidad: "%", valores: deMapa(pr, (e) => redond(((e.b - e.a) / e.a) * 100)) },
+    { id: "may", titulo: "Personas de 65 años o más (% de la población)", unidad: "%", valores: deMapa(pr, (e) => redond((e.may / e.a) * 100)) },
+  ],
+  frase: () => `La provincia más poblada en 2026 es ${topP.nombre}, con ${f(topP.a, 0)} habitantes.` });
+const deps2 = [...dep.entries()];
+const topD = deps2.sort((a, b) => b[1].a - a[1].a)[0][1];
+agregar({ id: "mapa_departamentos", seccion: "poblacion", tipo: "mapa", nivel: "departamentos", unidad: "personas",
+  indicadores: [
+    { id: "pob", titulo: "Población 2026", unidad: "personas", valores: Object.fromEntries(deps2.map(([c, e]) => [c, e.a])) },
+    { id: "crec", titulo: "Cambio proyectado 2026-2035", unidad: "%", valores: Object.fromEntries(deps2.filter(([, e]) => e.a > 0).map(([c, e]) => [c, redond(((e.b - e.a) / e.a) * 100)])) },
+  ],
+  frase: () => `El departamento más poblado en 2026 es ${topD.nombre}, con ${f(topD.a, 0)} habitantes.` });
+
 // ---------- Títulos concretos y descripción de cada gráfico ----------
 const TEXTO = {
   ipc_mensual: ["Inflación mensual", "Inflación mensual (variación porcentual respecto del mes anterior) en función del tiempo"],
@@ -274,6 +301,8 @@ const TEXTO = {
   mayores: ["Población de 65 años o más", "Porcentaje de la población que tiene 65 años o más, por año, en función del tiempo"],
   provincias: ["Población por provincia", "Gráfico de barras: población estimada de cada provincia"],
   departamentos: ["Población por departamento", "Gráfico de barras: los departamentos con más habitantes"],
+  mapa_provincias: ["Mapa de la población por provincia", "Mapa de la Argentina coloreado por provincia: población 2026, cambio proyectado 2026-2040 y porcentaje de personas de 65 años o más"],
+  mapa_departamentos: ["Mapa de la población por departamento", "Mapa de la Argentina coloreado por departamento: población 2026 y cambio proyectado 2026-2035"],
   crecimiento_deptos: ["Crecimiento proyectado de la población", "Gráfico de barras: crecimiento proyectado de la población entre 2026 y 2035 por departamento"],
 };
 const FREC = { pobreza: "semestre", desocupacion: "trimestre", empleo: "trimestre", comercio_anual: "año", poblacion_total: "año", mayores: "año" };
@@ -287,6 +316,7 @@ for (const v of vistas) {
 
 // ---------- Series de datos.gob.ar (se descargan con scripts/fetch-series.mjs) ----------
 vistas.push(...vistasDeSeries());
+vistas.push(...vistasDerivadas(vistas));
 
 writeFileSync("data/vistas.json", JSON.stringify({ vistas: vistas.map((v) => ({ ...v, lectura: undefined, frase: typeof v.frase === "function" ? v.frase() : v.frase })) }));
 console.log(`✔ ${vistas.length} vistas generadas`);

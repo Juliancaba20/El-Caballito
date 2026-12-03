@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { formato, type Frecuencia, type Vista } from "@/lib/formato";
+import { Mapa } from "./mapa";
 
 const ESTILOS = [
   { color: "var(--sky)", dash: undefined },
@@ -155,5 +156,6 @@ function Barras({ vista }: { vista: Vista }) {
 }
 
 export function Grafico({ vista }: { vista: Vista }) {
+  if (vista.tipo === "mapa") return <Mapa vista={vista} />;
   return vista.tipo === "barras" ? <Barras vista={vista} /> : <Lineas vista={vista} />;
 }

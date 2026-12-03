@@ -7,7 +7,7 @@ import { VistaDetalle } from "./vista-detalle";
 export async function PaginaSeccion({ slug }: { slug: string }) {
   const s = secciones.find((x) => x.slug === slug);
   if (!s) notFound();
-  const vistas = (await leerVistas()).filter((v) => v.seccion === slug);
+  const vistas = (await leerVistas()).filter((v) => v.seccion === slug).sort((a, b) => Number(b.tipo === "mapa") - Number(a.tipo === "mapa")); // los mapas van primero
   const tablas = tablasDe(slug);
 
   return (
