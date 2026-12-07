@@ -7,7 +7,7 @@ export function Footer() {
       <div className={`${CONTENEDOR} flex min-h-24 flex-col justify-center gap-1 py-6 text-sm text-muted`}>
         <p>Datos oficiales: INDEC y Datos Argentina (datos.gob.ar). Sitio independiente, no oficial.</p>
         <p>
-          <Link href="/metodologia" className="underline underline-offset-4 hover:text-sky">Fuentes y signos que usa el INDEC</Link>
+          <Link prefetch={false} href="/metodologia" className="underline underline-offset-4 hover:text-sky-strong">Fuentes y signos que usa el INDEC</Link>
         </p>
       </div>
     </footer>

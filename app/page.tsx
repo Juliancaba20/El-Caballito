@@ -4,7 +4,7 @@ import { leerVistas, formato } from "@/lib/vistas";
 
 export default async function Inicio() {
   const vistas = await leerVistas();
-  const clave = vistas.filter((v) => v.destacado && v.series);
+  const clave = vistas.filter((v) => v.destacado && v.series && !v.oculta);
 
   return (
     <>
@@ -27,9 +27,9 @@ export default async function Inicio() {
               return (
                 <li key={v.id} className="border-t border-line pt-5">
                   <p className="text-sm text-muted">{v.titulo}</p>
-                  <p className="mt-1 text-5xl font-semibold tracking-tight text-sky">{formato(p.y, v.unidad)}</p>
+                  <p className="mt-1 text-5xl font-semibold tracking-tight text-sky-strong">{formato(p.y, v.unidad)}</p>
                   <p className="mt-2 text-ink">{v.frase}</p>
-                  <Link href={`/${v.seccion}`} className="mt-2 inline-block text-sm text-sky underline underline-offset-4">Ver el gráfico</Link>
+                  <Link prefetch={false} href={`/${v.seccion}`} className="mt-2 inline-block text-sm text-sky-strong underline underline-offset-4">Ver el gráfico</Link>
                 </li>
               );
             })}
@@ -40,21 +40,21 @@ export default async function Inicio() {
       <section aria-labelledby="temas">
         <h2 id="temas" className="text-xl font-semibold">Secciones</h2>
         <ul className="mt-4 grid gap-x-14 lg:grid-cols-2 3xl:grid-cols-3">
-          {secciones.filter((s) => tablasDe(s.slug).length > 0 || vistas.some((v) => v.seccion === s.slug)).map((s) => {
-            const n = vistas.filter((v) => v.seccion === s.slug).length;
+          {secciones.filter((s) => tablasDe(s.slug).length > 0 || vistas.some((v) => v.seccion === s.slug && !v.oculta)).map((s) => {
+            const n = vistas.filter((v) => v.seccion === s.slug && !v.oculta).length;
             return (
               <li key={s.slug} className="border-t border-line">
-                <Link href={`/${s.slug}`} className="group block py-6">
-                  <span className="text-2xl font-medium tracking-tight transition-colors group-hover:text-sky">{s.titulo}</span>
+                <Link prefetch={false} href={`/${s.slug}`} className="group block py-6">
+                  <span className="text-2xl font-medium tracking-tight transition-colors group-hover:text-sky-strong">{s.titulo}</span>
                   <span className="mt-1 block text-muted">{s.resumen}</span>
-                  {n > 0 && <span className="mt-1 block text-sm text-sky">{n} {n === 1 ? "gráfico" : "gráficos"}</span>}
+                  {n > 0 && <span className="mt-1 block text-sm text-sky-strong">{n} {n === 1 ? "gráfico" : "gráficos"}</span>}
                 </Link>
               </li>
             );
           })}
           <li className="border-t border-line">
-            <Link href="/explorador" className="group block py-6">
-              <span className="text-2xl font-medium tracking-tight transition-colors group-hover:text-sky">Explorador de series</span>
+            <Link prefetch={false} href="/explorador" className="group block py-6">
+              <span className="text-2xl font-medium tracking-tight transition-colors group-hover:text-sky-strong">Explorador de series</span>
               <span className="mt-1 block text-muted">Busque entre miles de series de datos.gob.ar y grafique la que quiera.</span>
             </Link>
           </li>

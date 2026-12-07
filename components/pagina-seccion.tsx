@@ -7,7 +7,7 @@ import { VistaDetalle } from "./vista-detalle";
 export async function PaginaSeccion({ slug }: { slug: string }) {
   const s = secciones.find((x) => x.slug === slug);
   if (!s) notFound();
-  const vistas = (await leerVistas()).filter((v) => v.seccion === slug).sort((a, b) => Number(b.tipo === "mapa") - Number(a.tipo === "mapa")); // los mapas van primero
+  const vistas = (await leerVistas()).filter((v) => v.seccion === slug && !v.oculta).sort((a, b) => Number(b.tipo === "mapa") - Number(a.tipo === "mapa")); // los mapas van primero
   const tablas = tablasDe(slug);
 
   return (
@@ -29,7 +29,7 @@ export async function PaginaSeccion({ slug }: { slug: string }) {
           <ul className="mt-4 grid gap-x-14 lg:grid-cols-2 3xl:grid-cols-3">
             {tablas.map((t) => (
               <li key={t.id} className="border-t border-line py-4">
-                <Link href={`/datos/${t.id}`} className="font-medium hover:text-sky">{t.titulo}</Link>
+                <Link prefetch={false} href={`/datos/${t.id}`} className="font-medium hover:text-sky-strong">{t.titulo}</Link>
                 <p className="text-sm text-muted">{t.explicacion}</p>
               </li>
             ))}

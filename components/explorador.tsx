@@ -80,11 +80,12 @@ export function Explorador({ columnas, filas }: { columnas: Columna[]; filas: Fi
         <p className="mt-8 text-muted">Con estos filtros no hay suficientes datos para dibujar un gráfico.</p>
       )}
 
-      <div className="mt-10 overflow-x-auto">
+      <div className="mt-10 overflow-x-auto" tabIndex={0} role="region" aria-label="Tabla de datos (se desplaza horizontalmente)">
         <table className="w-full text-left text-sm">
+          <caption className="sr-only">Primeras filas de la tabla seleccionada</caption>
           <thead>
             <tr className="border-b border-line text-muted">
-              {columnas.map((c) => <th key={c.nombre} className="whitespace-nowrap py-2 pr-6 font-medium">{c.nombre}</th>)}
+              {columnas.map((c) => <th key={c.nombre} scope="col" className="whitespace-nowrap py-2 pr-6 font-medium">{c.nombre}</th>)}
             </tr>
           </thead>
           <tbody>

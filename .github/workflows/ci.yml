@@ -1,0 +1,35 @@
+name: Pruebas
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["data/**", "config/series-elegidas.json", "**.md"]
+  pull_request:
+    paths-ignore: ["data/**", "**.md"]
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Revisar tipos
+        run: npm run typecheck
+      - name: Pruebas unitarias
+        run: npm test
+      - name: Compilar
+        run: npm run build
+      - name: Instalar navegador
+        run: npx playwright install --with-deps chromium
+      - name: Pruebas en navegador (incluye accesibilidad)
+        run: npm run test:e2e
+      - name: Guardar informe si falla
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: informe-playwright
+          path: playwright-report

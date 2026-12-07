@@ -1,6 +1,6 @@
 // Convierte los datos completos (data/raw) en "vistas" simples y explicadas -> data/vistas.json
 import { createReadStream, writeFileSync } from "node:fs";
-import { vistasDeSeries, vistasDerivadas } from "./lib-series.mjs";
+import { vistasDeSeries, vistasDerivadas, vistasDeMundo } from "./lib-series.mjs";
 import { createGunzip } from "node:zlib";
 import { createInterface } from "node:readline";
 
@@ -317,6 +317,7 @@ for (const v of vistas) {
 // ---------- Series de datos.gob.ar (se descargan con scripts/fetch-series.mjs) ----------
 vistas.push(...vistasDeSeries());
 vistas.push(...vistasDerivadas(vistas));
+vistas.push(...vistasDeMundo());
 
 writeFileSync("data/vistas.json", JSON.stringify({ vistas: vistas.map((v) => ({ ...v, lectura: undefined, frase: typeof v.frase === "function" ? v.frase() : v.frase })) }));
 console.log(`✔ ${vistas.length} vistas generadas`);

@@ -1,0 +1,94 @@
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+
+const original = process.cwd();
+const esc = (o) => JSON.stringify(o);
+let lib;
+
+const meses = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+const mensual = (n, f) => Array.from({ length: n }, (_, i) => ({ x: `${meses[i % 12]} ${2024 + Math.floor(i / 12)}`, y: f(i) }));
+const diario = (n, f) => Array.from({ length: n }, (_, i) => { const d = new Date(Date.UTC(2026, 9, 1) + i * 86400000).toISOString().slice(0, 10); return { x: d, f: d, y: f(i) }; });
+
+beforeAll(async () => {
+  const dir = mkdtempSync(path.join(tmpdir(), "caballito-"));
+  mkdirSync(path.join(dir, "config")); mkdirSync(path.join(dir, "data/series"), { recursive: true }); mkdirSync(path.join(dir, "data/mundo"), { recursive: true });
+  writeFileSync(path.join(dir, "config/series.json"), esc([
+    { clave: "dolar_oficial", seccion: "dolar-y-reservas", unidad: "$", titulo: "Dólar oficial", grafico: "Dólar ({u})", frase: "En {x}, cerró a {v}.", diario: true, variacion: "porcentual", nombreDiario: { sujeto: "el dólar oficial", sube: "subió", baja: "bajó" }, destacado: true },
+    { clave: "base_monetaria", seccion: "dinero-y-tasas", unidad: "pesosM", unidadAuto: true, titulo: "Base", grafico: "Base", frase: "En {x}, era de {v}." },
+    { clave: "banda_superior", seccion: "dolar-y-reservas", unidad: "$", titulo: "Techo", grafico: "Techo", frase: "Techo {v}", soloDerivada: true },
+  ]));
+  writeFileSync(path.join(dir, "config/mundo.json"), esc([{ clave: "mundo_inflacion", titulo: "Inflación", unidad: "%", desde: 1990, paises: ["ARG", "BRA"], wb: "X", imf: "Y", imfPaises: ["ARG"], grafico: "g", frase: "En {a}: {ARG} y {BRA}." }]));
+  writeFileSync(path.join(dir, "data/series/dolar_oficial.json"), esc({ clave: "dolar_oficial", origen: "bcra", fuenteTexto: "BCRA", frec: "mes", frecOriginal: "dia", ultima: "2026-10-30", unidadApi: "$ por USD", puntos: mensual(30, (i) => 100 + i * 10) }));
+  writeFileSync(path.join(dir, "data/series/dolar_oficial_diario.json"), esc({ clave: "dolar_oficial", frec: "dia", puntos: diario(60, (i) => 1000 + i * 10) }));
+  writeFileSync(path.join(dir, "data/series/base_monetaria.json"), esc({ clave: "base_monetaria", origen: "datosgob", fuente: "MECON", frec: "mes", ultima: "2026-09-01", unidadApi: "Miles de pesos", puntos: mensual(20, () => 41_000_000_000) }));
+  writeFileSync(path.join(dir, "data/series/banda_superior.json"), esc({ clave: "banda_superior", origen: "bcra", fuenteTexto: "BCRA", frec: "mes", ultima: "2026-10-30", puntos: mensual(5, (i) => 1500 + i) }));
+  writeFileSync(path.join(dir, "data/mundo/mundo_inflacion.json"), esc({ clave: "mundo_inflacion",
+    wb: { ARG: [{ a: 2022, y: 72 }, { a: 2023, y: 133 }, { a: 2024, y: 220 }], BRA: [{ a: 2022, y: 9 }, { a: 2023, y: 4.6 }, { a: 2024, y: 4.4 }] },
+    imf: { ARG: [{ a: 2024, y: 219 }, { a: 2025, y: 40 }, { a: 2026, y: 22 }, { a: 2040, y: 5 }] } }));
+  process.chdir(dir);
+  lib = await import("../../scripts/lib-series.mjs");
+});
+afterAll(() => process.chdir(original));
+
+describe("vistas de series", () => {
+  it("convierte miles de pesos a millones según la unidad de la API", () => {
+    const v = lib.vistasDeSeries().find((x) => x.id === "base_monetaria");
+    expect(v.unidad).toBe("pesosM");
+    expect(v.series[0].puntos[0].y).toBe(41_000_000); // 41.000.000.000 miles = 41.000.000 millones
+    expect(v.frase).toContain("billones");
+  });
+  it("usa la fuente que declara el archivo y guarda la fecha del último dato", () => {
+    const vs = lib.vistasDeSeries();
+    expect(vs.find((x) => x.id === "dolar_oficial").fuente).toBe("BCRA");
+    expect(vs.find((x) => x.id === "dolar_oficial").ultimoDato).toBe("2026-10-30");
+    expect(vs.find((x) => x.id === "base_monetaria").fuente).toContain("Datos Argentina");
+  });
+  it("arma la vista día a día con la variación contra el día anterior y a 30 días", () => {
+    const d = lib.vistasDeSeries().find((x) => x.id === "dolar_oficial_diario");
+    expect(d.frec).toBe("dia");
+    expect(d.frase).toMatch(/subió 0,63% respecto del día anterior/);
+    expect(d.frase).toMatch(/en los últimos 30 días/);
+    expect(d.ultimoDato).toBe("2026-11-29");
+  });
+  it("calcula la variación diaria", () => {
+    const v = lib.vistasDeSeries().find((x) => x.id === "dolar_oficial_variacion_diaria");
+    expect(v.unidad).toBe("%");
+    expect(v.series[0].puntos).toHaveLength(59);
+  });
+  it("los destacados del inicio son los gráficos día a día, no los mensuales", () => {
+    const vs = lib.vistasDeSeries();
+    expect(vs.find((x) => x.id === "dolar_oficial").destacado).toBe(false);
+    expect(vs.find((x) => x.id === "dolar_oficial_diario").destacado).toBe(true);
+  });
+  it("las series «solo derivadas» quedan ocultas", () => {
+    expect(lib.vistasDeSeries().filter((x) => x.id.startsWith("banda_superior")).every((x) => x.oculta)).toBe(true);
+  });
+});
+
+describe("gráficos combinados", () => {
+  const base = [
+    { id: "ipc_anual", series: [{ puntos: mensual(30, () => 30) }] }, { id: "ipc_mensual", series: [{ puntos: mensual(30, () => 2) }] },
+  ];
+  it("compara el dólar con la inflación y aclara cuál subió más", () => {
+    const v = lib.vistasDerivadas([...base, ...lib.vistasDeSeries()]).find((x) => x.id === "dolar_vs_inflacion");
+    expect(v).toBeTruthy();
+    expect(v.series).toHaveLength(2);
+    expect(v.frase).toMatch(/el dólar subió (menos|más) que los precios/);
+  });
+  it("no inventa gráficos si falta una de las fuentes", () => {
+    expect(lib.vistasDerivadas([]).length).toBe(0);
+  });
+});
+
+describe("comparaciones internacionales", () => {
+  it("une la proyección del FMI al último dato histórico y nunca habla de un año futuro como real", () => {
+    const [v] = lib.vistasDeMundo();
+    const proy = v.series.find((s) => s.nombre.includes("proyección"));
+    expect(proy.puntos[0]).toEqual({ x: "2024", y: 220 });
+    expect(proy.puntos.map((p) => p.x)).toEqual(["2024", "2025", "2026"]); // 2040 queda fuera: demasiado lejano
+    expect(v.frase).toBe("En 2024: 220% y 4,4%.");
+    expect(v.xs).toEqual([...v.xs].sort());
+  });
+});

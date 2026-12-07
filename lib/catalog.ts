@@ -8,6 +8,7 @@ export const secciones: Seccion[] = [
   { slug: "comercio-exterior", titulo: "Comercio exterior", resumen: "Exportaciones e importaciones por rubro, país de destino y uso." },
   { slug: "trabajo-y-pobreza", titulo: "Trabajo y pobreza", resumen: "Pobreza, indigencia, desocupación, empleo formal e informal y salarios." },
   { slug: "poblacion", titulo: "Población", resumen: "Habitantes por provincia y departamento, y proyecciones a futuro." },
+  { slug: "argentina-en-el-mundo", titulo: "Argentina en el mundo", resumen: "Cómo está la Argentina frente a Brasil, Chile y México, con datos del Banco Mundial y proyecciones del FMI." },
   { slug: "obras-publicas", titulo: "Obras públicas", resumen: "Cómo cambian los costos de las obras del Estado." },
   { slug: "dolar-y-reservas", titulo: "Dólar y reservas", resumen: "Dólar oficial y paralelos día a día, comparación con la inflación, reservas y compras de dólares del Banco Central." },
   { slug: "dinero-y-tasas", titulo: "Dinero y tasas", resumen: "Base monetaria, tasas de interés, depósitos, préstamos, riesgo país e inflación esperada." },

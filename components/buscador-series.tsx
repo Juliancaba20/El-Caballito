@@ -57,7 +57,7 @@ export function BuscadorSeries() {
       <div className="flex max-w-3xl gap-3">
         <input value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => e.key === "Enter" && buscar()} placeholder="Ej.: tipo de cambio, reservas, salario mínimo, producción de acero"
           aria-label="Buscar series" className="min-w-0 flex-1 rounded-lg border border-line bg-bg px-4 py-3 text-ink placeholder:text-muted" />
-        <button type="button" onClick={buscar} className="rounded-lg bg-sky px-5 py-3 font-medium text-on-sky">Buscar</button>
+        <button type="button" onClick={buscar} className="rounded-lg bg-sky-strong px-5 py-3 font-medium text-on-sky">Buscar</button>
       </div>
       {estado && <p className="mt-4 text-muted">{estado === "buscando" ? "Buscando…" : "Cargando la serie…"}</p>}
       {error && <p role="alert" className="mt-4 rounded-lg bg-sky-soft p-4">{error}</p>}
@@ -68,7 +68,7 @@ export function BuscadorSeries() {
             {resultados.length === 0 && <li className="py-4 text-muted">No se encontraron series.</li>}
             {resultados.map((r) => (
               <li key={r.id}>
-                <button type="button" onClick={() => abrir(r.id)} className={`w-full py-3 text-left hover:text-sky ${serie?.id === r.id ? "text-sky" : ""}`}>
+                <button type="button" onClick={() => abrir(r.id)} className={`w-full py-3 text-left hover:text-sky-strong ${serie?.id === r.id ? "text-sky-strong" : ""}`}>
                   <span className="block font-medium">{r.titulo}</span>
                   <span className="block text-xs text-muted">{[r.unidad, r.fuente, r.hasta && `hasta ${r.hasta.slice(0, 7)}`].filter(Boolean).join(" · ")}</span>
                 </button>

@@ -24,11 +24,12 @@ export default async function Tabla({ params }: Props) {
 
   const datos = await leerTabla(t.id);
   const fecha = await actualizacion();
-  const filas = datos?.completas ?? datos?.muestra ?? [];
+  const todasLasFilas = datos?.completas ?? datos?.muestra ?? [];
+  const filas = todasLasFilas.slice(0, 5000); // tope para que la página cargue rápido
 
   return (
     <div className="pt-12">
-      <Link href={`/${s.slug}`} className="text-sm text-muted hover:text-sky">Volver a {s.titulo}</Link>
+      <Link href={`/${s.slug}`} className="text-sm text-muted hover:text-sky-strong">Volver a {s.titulo}</Link>
       <h1 className="mt-3 text-4xl font-semibold tracking-tight md:text-5xl">{t.titulo}</h1>
       <p className="mt-3 max-w-3xl text-lg text-muted">{t.explicacion}</p>
       <p className="mt-2 text-sm text-muted">Tabla original del INDEC, con sus nombres técnicos.</p>
@@ -39,7 +40,7 @@ export default async function Tabla({ params }: Props) {
         <>
           <p className="mt-4 text-sm text-muted">
             {datos.filas.toLocaleString("es-AR")} registros en total
-            {datos.completas ? "" : " · se muestra una vista previa de los primeros 200"}
+            {datos.completas ? (todasLasFilas.length > 5000 ? " · se usan las primeras 5.000 filas para el gráfico" : "") : " · se muestra una vista previa de los primeros 200"}
             {fecha ? ` · actualizado el ${new Date(fecha).toLocaleDateString("es-AR")}` : ""}
           </p>
           <Explorador columnas={datos.columnas} filas={filas} />

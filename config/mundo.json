@@ -1,0 +1,21 @@
+[
+  { "clave": "mundo_inflacion", "titulo": "Inflación: Argentina y la región", "unidad": "%", "desde": 1990, "paises": ["ARG", "BRA", "CHL", "MEX"],
+    "wb": "FP.CPI.TOTL.ZG", "imf": "PCPIPCH", "imfPaises": ["ARG"],
+    "grafico": "Inflación anual de precios al consumidor (%) de Argentina, Brasil, Chile y México (Banco Mundial) y proyección del FMI para Argentina, en función del tiempo",
+    "frase": "En {a}, la inflación anual fue de {ARG} en Argentina, {BRA} en Brasil, {CHL} en Chile y {MEX} en México." },
+  { "clave": "mundo_crecimiento", "titulo": "Crecimiento de la economía: Argentina y la región", "unidad": "%", "desde": 1990, "paises": ["ARG", "BRA", "CHL", "MEX"],
+    "wb": "NY.GDP.MKTP.KD.ZG", "imf": "NGDP_RPCH", "imfPaises": ["ARG"],
+    "grafico": "Crecimiento anual del PIB real (%) de Argentina, Brasil, Chile y México (Banco Mundial) y proyección del FMI para Argentina, en función del tiempo",
+    "frase": "En {a}, el PIB creció {ARG} en Argentina, {BRA} en Brasil, {CHL} en Chile y {MEX} en México." },
+  { "clave": "mundo_desempleo", "titulo": "Desempleo: Argentina y la región", "unidad": "%", "desde": 1991, "paises": ["ARG", "BRA", "CHL", "MEX"],
+    "wb": "SL.UEM.TOTL.ZS", "imf": "LUR", "imfPaises": ["ARG"],
+    "grafico": "Tasa de desempleo (% de la fuerza laboral, estimación OIT) de Argentina, Brasil, Chile y México (Banco Mundial) y proyección del FMI para Argentina, en función del tiempo",
+    "frase": "En {a}, el desempleo fue de {ARG} en Argentina, {BRA} en Brasil, {CHL} en Chile y {MEX} en México." },
+  { "clave": "mundo_pib_per_capita", "titulo": "PIB por habitante: Argentina y la región", "unidad": "usd1", "desde": 1990, "paises": ["ARG", "BRA", "CHL", "MEX"],
+    "wb": "NY.GDP.PCAP.PP.CD",
+    "grafico": "PIB por habitante a paridad de poder adquisitivo (dólares internacionales corrientes) de Argentina, Brasil, Chile y México, en función del tiempo",
+    "frase": "En {a}, el PIB por habitante fue de {ARG} en Argentina, {BRA} en Brasil, {CHL} en Chile y {MEX} en México." },
+  { "clave": "mundo_deuda", "titulo": "Deuda pública: Argentina y la región", "unidad": "%", "paises": ["ARG", "BRA", "CHL", "MEX"], "imf": "GGXWDG_NGDP",
+    "grafico": "Deuda bruta del gobierno general (% del PIB) de Argentina, Brasil, Chile y México, con proyecciones del FMI, en función del tiempo",
+    "frase": "En {a}, la deuda pública bruta fue de {ARG} del PIB en Argentina, {BRA} en Brasil, {CHL} en Chile y {MEX} en México." }
+]

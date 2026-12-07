@@ -28,7 +28,7 @@ export default function Metodologia() {
       <dl className="mt-6 divide-y divide-line border-y border-line">
         {signos.map(([signo, texto]) => (
           <div key={signo} className="grid grid-cols-[4rem_1fr] gap-4 py-3">
-            <dt className="font-mono text-sky">{signo}</dt>
+            <dt className="font-mono text-sky-strong">{signo}</dt>
             <dd className="text-muted">{texto}</dd>
           </div>
         ))}

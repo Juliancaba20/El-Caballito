@@ -1,12 +1,12 @@
 // Descarga las series elegidas de la API de Series de Tiempo (datos.gob.ar) y las guarda en data/series/.
 // No necesita token. Nunca interrumpe el resto del proceso: si algo falla, lo informa y sigue.
 import { mkdir, readFile, unlink, writeFile } from "node:fs/promises";
+import { LIMITE_POR_FRECUENCIA, evaluarCampo, frecDe } from "./series-reglas.mjs";
 
 const BASE = process.env.DATOS_GOB_BASE ?? "https://apis.datos.gob.ar/series/api";
 const MES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
 const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
 const HOY = new Date();
-const ATRASO_DIAS = 150; // una serie con el último dato más viejo que esto se considera desactualizada
 
 async function pedir(ruta, params, intentos = 4) {
   const url = `${BASE}${ruta}?${new URLSearchParams(params)}`;
@@ -23,7 +23,6 @@ async function pedir(ruta, params, intentos = 4) {
   }
 }
 
-const frecDe = (t = "") => (/day|P1D/i.test(t) ? "dia" : /quarter|P3M/i.test(t) ? "trimestre" : /semester|P6M/i.test(t) ? "semestre" : /year|P1Y/i.test(t) ? "año" : "mes");
 function etiqueta(f, frec) {
   const [a, m, d] = f.slice(0, 10).split("-").map(Number);
   if (frec === "año") return String(a);
@@ -33,17 +32,6 @@ function etiqueta(f, frec) {
   return `${MES[m - 1]} ${a}`;
 }
 const texto = (campo = {}, dataset = {}) => `${campo.title ?? ""} ${campo.description ?? ""} ${dataset.title ?? ""}`;
-
-// Reglas de coincidencia sobre los datos descriptivos de una serie. Devuelve null si cumple, o el motivo del rechazo.
-// "exigir" se busca en título y descripción de la SERIE; "excluir" y "exigirTitulo" solo en el título.
-function evaluarCampo(campo, c) {
-  const t = `${campo.title ?? ""} ${campo.description ?? ""}`, titulo = String(campo.title ?? campo.description ?? "");
-  if (!new RegExp(c.exigir, "i").test(t)) return { motivo: "no coincide con el tema", tema: false };
-  if (c.exigirTitulo && !new RegExp(c.exigirTitulo, "i").test(titulo)) return { motivo: `el nombre no incluye «${c.exigirTitulo}»`, tema: true };
-  if (c.excluir && new RegExp(c.excluir, "i").test(titulo)) return { motivo: "nombre excluido", tema: true };
-  if (c.exigirUnidad && campo.units !== undefined && !new RegExp(c.exigirUnidad, "i").test(`${campo.units} ${t}`)) return { motivo: `unidad no válida (${campo.units})`, tema: true };
-  return null;
-}
 
 // Comprueba que un id existe, coincide con lo buscado Y tiene datos recientes. Devuelve {ok:true,...} o {ok:false, motivo, tema}.
 async function probar(id, c) {
@@ -55,8 +43,8 @@ async function probar(id, c) {
   if (m) return { ok: false, ...m };
   const ultima = j.data?.[0]?.[0];
   if (!ultima) return { ok: false, motivo: "sin datos", tema: true };
-  const fin = Date.parse(ultima);
-  if (Number.isFinite(fin) && HOY - fin > (c.maxAtrasoDias ?? ATRASO_DIAS) * 86400000) return { ok: false, motivo: `desactualizada (último dato: ${String(ultima).slice(0, 10)})`, tema: true };
+  const fin = Date.parse(ultima), limite = c.maxAtrasoDias ?? LIMITE_POR_FRECUENCIA[frecDe(j.meta?.[0]?.frequency)] ?? 240;
+  if (Number.isFinite(fin) && HOY - fin > limite * 86400000) return { ok: false, motivo: `desactualizada (último dato: ${String(ultima).slice(0, 10)})`, tema: true };
   return { ok: true, id, titulo: String(campo.title ?? campo.description ?? id), unidad: campo.units ?? "", descripcion: String(campo.description ?? "").slice(0, 160) };
 }
 
@@ -111,10 +99,13 @@ async function bajar(id) {
   const campo = j.meta?.[1]?.field ?? {}, dataset = j.meta?.[1]?.dataset ?? {};
   const hasta = HOY.toISOString().slice(0, 7); // algunas series traen valores programados a futuro: no se muestran
   const puntos = filas.filter((f) => typeof f[1] === "number" && String(f[0]).slice(0, 7) <= hasta).map((f) => ({ x: etiqueta(f[0], frec), y: Math.round(f[1] * 10000) / 10000 }));
-  return { frec, frecOriginal: extra.collapse ? "dia" : frec, fuente: dataset.source ?? dataset.title ?? "", puntos, unidadApi: campo.units ?? "" };
+  const ultimaISO = String(filas[filas.length - 1]?.[0] ?? "").slice(0, 10);
+  return { frec, ultima: ultimaISO, frecOriginal: extra.collapse ? "dia" : frec, fuente: dataset.source ?? dataset.title ?? "", puntos, unidadApi: campo.units ?? "" };
 }
 
 // Últimos ~2 años día a día (solo para series diarias marcadas con "diario": true).
+const leer = async (r) => { try { return JSON.parse(await readFile(r, "utf8")); } catch { return null; } };
+
 async function bajarDiario(id) {
   const desde = new Date(HOY - 800 * 86400000).toISOString().slice(0, 10);
   const filas = [];
@@ -137,6 +128,13 @@ try {
   const nuevas = { ...elegidas };
   const usadas = new Set();
   for (const c of config) {
+    if (!c.buscar) continue; // series que solo vienen del BCRA u otra fuente
+    const previo = await leer(`data/series/${c.clave}.json`);
+    const lim = c.maxAtrasoDias ?? LIMITE_POR_FRECUENCIA[previo?.frecOriginal ?? "mes"] ?? 240;
+    if (previo?.origen && previo.ultima && HOY - Date.parse(previo.ultima) <= (previo.frecOriginal === "dia" ? 20 : lim) * 86400000) {
+      console.log(`= ${c.clave}: ya cubierta por ${previo.fuenteTexto} (último dato ${previo.ultima}).`);
+      continue;
+    }
     try {
       const rechazos = [];
       const res = await resolver(c, elegidas, rechazos, usadas);
@@ -151,7 +149,7 @@ try {
       }
       const { sel, datos: d } = res;
       usadas.add(sel.id);
-      await writeFile(`data/series/${c.clave}.json`, JSON.stringify({ clave: c.clave, id: sel.id, titulo: sel.titulo, ...d }));
+      await writeFile(`data/series/${c.clave}.json`, JSON.stringify({ clave: c.clave, id: sel.id, titulo: sel.titulo, origen: "datosgob", ...d }));
       nuevas[c.clave] = { id: sel.id, titulo: sel.titulo, unidad: sel.unidad, descripcion: sel.descripcion };
       if (c.diario) {
         await unlink(`data/series/${c.clave}_diario.json`).catch(() => {});

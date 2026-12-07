@@ -78,7 +78,7 @@ export function Mapa({ vista }: { vista: Vista }) {
         <div className="flex flex-wrap gap-2">
           {vista.indicadores!.length > 1 && vista.indicadores!.map((x, i) => (
             <button key={x.id} type="button" aria-pressed={ind === i} onClick={() => setInd(i)}
-              className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors ${ind === i ? "border-sky bg-sky text-on-sky" : "border-line text-muted hover:bg-sky-soft"}`}>{x.titulo}</button>
+              className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors ${ind === i ? "border-sky-strong bg-sky-strong text-on-sky" : "border-line text-muted hover:bg-sky-soft"}`}>{x.titulo}</button>
           ))}
         </div>
         {vista.nivel === "departamentos" && (
@@ -94,7 +94,7 @@ export function Mapa({ vista }: { vista: Vista }) {
           {foco ? (
             <>
               <p className="text-lg font-semibold">{nombre(foco)}{vista.nivel === "departamentos" && geo.items.find((i) => i.cod === foco)?.prov ? ` (${PROVINCIAS[geo.items.find((i) => i.cod === foco)!.prov!]})` : ""}</p>
-              <p className="text-3xl font-semibold text-sky">{valores[foco] === undefined ? "Sin dato" : formato(valores[foco], indicador.unidad)}</p>
+              <p className="text-3xl font-semibold text-sky-strong">{valores[foco] === undefined ? "Sin dato" : formato(valores[foco], indicador.unidad)}</p>
               {puesto > 0 && <p className="text-sm text-muted">Puesto {puesto} de {ranking.length}</p>}
             </>
           ) : <p className="text-muted">Pase el mouse o toque un lugar del mapa para ver su valor.</p>}
@@ -113,7 +113,7 @@ export function Mapa({ vista }: { vista: Vista }) {
           {lista.map(([cod, v], i) => (
             <li key={cod}>
               <button type="button" onClick={() => setSel(cod === sel ? null : cod)} onPointerEnter={() => setHover(cod)} onPointerLeave={() => setHover(null)}
-                className={`flex w-full items-baseline justify-between gap-3 px-1 py-1.5 text-left hover:text-sky ${cod === sel ? "text-sky" : ""}`}>
+                className={`flex w-full items-baseline justify-between gap-3 px-1 py-1.5 text-left hover:text-sky-strong ${cod === sel ? "text-sky-strong" : ""}`}>
                 <span><span className="inline-block w-8 text-muted">{i + 1}.</span>{nombre(cod)}</span>
                 <strong className="font-semibold">{formato(v, indicador.unidad)}</strong>
               </button>

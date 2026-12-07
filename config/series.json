@@ -28,7 +28,12 @@
     "graficoDiario": "Cotización diaria del dólar oficial (pesos por dólar, Comunicación A 3500 del BCRA), últimos dos años, en función del tiempo",
     "fraseDiario": "El último dato ({x}) es de {v} por dólar.",
     "tituloVariacion": "Variación diaria del dólar oficial",
-    "graficoVariacion": "Variación porcentual diaria del dólar oficial respecto del día anterior, en función del tiempo"
+    "graficoVariacion": "Variación porcentual diaria del dólar oficial respecto del día anterior, en función del tiempo",
+    "bcra": {
+      "buscar": "mayorista.*3500|3500.*(referencia|mayorista)",
+      "excluir": "promedio|variaci|minorista|bandas|l[ií]mite",
+      "periodicidad": "D"
+    }
   },
   {
     "clave": "reservas",
@@ -59,7 +64,12 @@
     "graficoDiario": "Reservas internacionales del Banco Central (millones de dólares), valor diario de los últimos dos años, en función del tiempo",
     "fraseDiario": "El último dato ({x}) es de {v}.",
     "tituloVariacion": "Variación diaria de las reservas",
-    "graficoVariacion": "Variación diaria de las reservas internacionales (millones de dólares) respecto del día anterior, en función del tiempo"
+    "graficoVariacion": "Variación diaria de las reservas internacionales (millones de dólares) respecto del día anterior, en función del tiempo",
+    "bcra": {
+      "buscar": "^reservas internacionales",
+      "excluir": "variaci|oro|pasivo|prom",
+      "periodicidad": "D"
+    }
   },
   {
     "clave": "compras_bcra",
@@ -75,7 +85,7 @@
       "compra venta de divisas BCRA"
     ],
     "exigir": "(compras?|intervenci).*(neta|bcra|banco central|divisas)|(neta|bcra|banco central).*(compras?|intervenci)",
-    "excluir": "variaci|porcentaje|%|futuro|_ia|bono|t[ií]tulo|lebac|leliq|pase|oro|licitaci|inmueble|cripto|acumulad|blue|oficial|referencia|minorista|mayorista|cotizaci|tc_|tipo_de_cambio|dolar_|d[oó]lar",
+    "excluir": "variaci|porcentaje|%|futuro|_ia|bono|t[ií]tulo|lebac|leliq|pase|(?<![a-záéíóúñ])oro(?![a-záéíóúñ])|licitaci|inmueble|cripto|acumulad|blue|oficial|referencia|minorista|mayorista|cotizaci|tc_|tipo_de_cambio|dolar_|d[oó]lar",
     "exigirUnidad": "d[oó]lar|usd|millones|u\\$s",
     "unidadAuto": true,
     "minPuntos": 12,
@@ -107,7 +117,12 @@
     "exigir": "blue|informal|paralelo",
     "excluir": "variaci|brecha|porcent|_ia|ia$|euro|real",
     "exigirUnidad": "pesos",
-    "minPuntos": 24
+    "minPuntos": 24,
+    "mercado": {
+      "ruta": "/v1/cotizaciones/dolares/blue",
+      "campo": "venta",
+      "unidad": "Pesos"
+    }
   },
   {
     "clave": "dolar_ccl",
@@ -120,10 +135,26 @@
       "dólar contado con liquidación",
       "dólar ccl"
     ],
-    "exigir": "contado con liqui|\\bccl\\b",
+    "exigir": "contado con liqui|(?<![a-záéíóúñ])ccl(?![a-záéíóúñ])",
     "excluir": "variaci|brecha|porcent|_ia|ia$",
     "exigirUnidad": "pesos",
-    "minPuntos": 24
+    "minPuntos": 24,
+    "mercado": {
+      "ruta": "/v1/cotizaciones/dolares/contadoconliqui",
+      "campo": "venta",
+      "unidad": "Pesos"
+    },
+    "diario": true,
+    "variacion": "porcentual",
+    "nombreDiario": {
+      "sujeto": "el dólar contado con liquidación",
+      "sube": "subió",
+      "baja": "bajó"
+    },
+    "tituloDiario": "Dólar CCL, día a día",
+    "graficoDiario": "Cotización diaria del dólar contado con liquidación (pesos por dólar), últimos dos años, en función del tiempo",
+    "tituloVariacion": "Variación diaria del dólar CCL",
+    "graficoVariacion": "Variación porcentual diaria del dólar contado con liquidación respecto del día anterior, en función del tiempo"
   },
   {
     "clave": "dolar_mep",
@@ -136,10 +167,26 @@
       "dólar mep",
       "dólar bolsa"
     ],
-    "exigir": "\\bmep\\b|d[oó]lar bolsa",
+    "exigir": "(?<![a-záéíóúñ])mep(?![a-záéíóúñ])|d[oó]lar bolsa",
     "excluir": "variaci|brecha|porcent|_ia|ia$",
     "exigirUnidad": "pesos",
-    "minPuntos": 24
+    "minPuntos": 24,
+    "mercado": {
+      "ruta": "/v1/cotizaciones/dolares/bolsa",
+      "campo": "venta",
+      "unidad": "Pesos"
+    },
+    "diario": true,
+    "variacion": "porcentual",
+    "nombreDiario": {
+      "sujeto": "el dólar MEP",
+      "sube": "subió",
+      "baja": "bajó"
+    },
+    "tituloDiario": "Dólar MEP, día a día",
+    "graficoDiario": "Cotización diaria del dólar MEP o bolsa (pesos por dólar), últimos dos años, en función del tiempo",
+    "tituloVariacion": "Variación diaria del dólar MEP",
+    "graficoVariacion": "Variación porcentual diaria del dólar MEP respecto del día anterior, en función del tiempo"
   },
   {
     "clave": "tcrm",
@@ -154,7 +201,11 @@
     ],
     "exigir": "tipo de cambio real|itcrm",
     "excluir": "discontinuada|2001|variaci|bilateral|brasil|estados unidos|china",
-    "minPuntos": 12
+    "minPuntos": 12,
+    "bcra": {
+      "buscar": "itcrm|tipo de cambio real multilateral",
+      "excluir": "variaci|bilateral"
+    }
   },
   {
     "clave": "base_monetaria",
@@ -172,7 +223,11 @@
     "exigir": "base monetaria",
     "excluir": "variaci|porcentaje|ampliada|d[oó]lar|rescate|cuasi|factor|explicaci|contrapartida|encaje|dep[oó]sito",
     "exigirUnidad": "pesos",
-    "unidadAuto": true
+    "unidadAuto": true,
+    "bcra": {
+      "buscar": "^base monetaria.{0,6}total|^base monetaria$",
+      "excluir": "promedio|variaci|%|porcentaje|ampliada"
+    }
   },
   {
     "clave": "tasa_badlar",
@@ -188,7 +243,12 @@
     "exigir": "badlar",
     "excluir": "variaci|d[oó]lar|usd",
     "exigirUnidad": "porcent|%|tasa|tna|anual",
-    "minPuntos": 12
+    "minPuntos": 12,
+    "bcra": {
+      "buscar": "badlar.*bancos privados",
+      "excluir": "e\\.a|efectiva|variaci",
+      "periodicidad": "D"
+    }
   },
   {
     "clave": "tasa_politica",
@@ -269,7 +329,13 @@
     "exigir": "riesgo pa[ií]s|embi",
     "excluir": "variaci|porcent|brasil|mexico|latam|chile|colombia|promedio|_ia|peru",
     "minPuntos": 24,
-    "sufijoCambio": " puntos básicos"
+    "sufijoCambio": " puntos básicos",
+    "mercado": {
+      "ruta": "/v1/finanzas/indices/riesgo-pais",
+      "campo": "valor",
+      "unidad": "Puntos básicos"
+    },
+    "fuenteAviso": true
   },
   {
     "clave": "rem_inflacion",
@@ -286,7 +352,11 @@
     "exigir": "(rem|expectativa).*(inflaci|ipc|precio)|(inflaci|ipc).*(rem|expectativa)",
     "excluir": "variaci|pbi|pib|tipo de cambio|d[oó]lar|tasa|desempleo|desocupaci|aleatorio|desv[ií]o|m[aá]ximo|m[ií]nimo|percentil",
     "exigirUnidad": "porcent|%",
-    "minPuntos": 12
+    "minPuntos": 12,
+    "bcra": {
+      "buscar": "inflaci[oó]n esperada.*rem.*12 meses.*mediana",
+      "excluir": "variaci"
+    }
   },
   {
     "clave": "recaudacion",
@@ -509,5 +579,121 @@
     "exigir": "t[eé]rminos del? intercambio",
     "excluir": "variaci|porcentaje|_ia|ia$|regi[oó]n|pa[ií]s",
     "minPuntos": 12
+  },
+  {
+    "clave": "dolar_minorista",
+    "seccion": "dolar-y-reservas",
+    "unidad": "$",
+    "titulo": "Dólar minorista (promedio de bancos)",
+    "grafico": "Tipo de cambio minorista (pesos por dólar, promedio vendedor de bancos, Comunicación B 9791 del BCRA) en función del tiempo",
+    "frase": "En {x}, el dólar minorista (promedio vendedor de los bancos) cerró a {v}.",
+    "bcra": {
+      "buscar": "minorista.*9791|9791.*minorista",
+      "excluir": "variaci|compra",
+      "periodicidad": "D"
+    },
+    "diario": true,
+    "variacion": "porcentual",
+    "nombreDiario": {
+      "sujeto": "el dólar minorista",
+      "sube": "subió",
+      "baja": "bajó"
+    },
+    "tituloDiario": "Dólar minorista, día a día",
+    "graficoDiario": "Cotización diaria del dólar minorista (pesos por dólar), últimos dos años, en función del tiempo",
+    "tituloVariacion": "Variación diaria del dólar minorista",
+    "graficoVariacion": "Variación porcentual diaria del dólar minorista respecto del día anterior, en función del tiempo"
+  },
+  {
+    "clave": "banda_superior",
+    "seccion": "dolar-y-reservas",
+    "unidad": "$",
+    "titulo": "Banda cambiaria: límite superior",
+    "grafico": "Límite superior del régimen de bandas cambiarias (pesos por dólar) en función del tiempo",
+    "frase": "En {x}, el límite superior de la banda cambiaria era de {v}.",
+    "bcra": {
+      "buscar": "bandas.*superior|l[ií]mite superior",
+      "excluir": "variaci",
+      "periodicidad": "D"
+    },
+    "diario": true,
+    "variacion": "porcentual",
+    "nombreDiario": {
+      "sujeto": "el límite superior de la banda",
+      "sube": "subió",
+      "baja": "bajó"
+    },
+    "tituloDiario": "Banda cambiaria: límite superior, día a día",
+    "graficoDiario": "Límite superior de la banda cambiaria (pesos por dólar), en función del tiempo",
+    "tituloVariacion": "Variación diaria del techo de la banda",
+    "graficoVariacion": "Variación porcentual diaria del límite superior de la banda cambiaria, en función del tiempo",
+    "minPuntos": 10,
+    "soloDerivada": true
+  },
+  {
+    "clave": "banda_inferior",
+    "seccion": "dolar-y-reservas",
+    "unidad": "$",
+    "titulo": "Banda cambiaria: límite inferior",
+    "grafico": "Límite inferior del régimen de bandas cambiarias (pesos por dólar) en función del tiempo",
+    "frase": "En {x}, el límite inferior de la banda cambiaria era de {v}.",
+    "bcra": {
+      "buscar": "bandas.*inferior|l[ií]mite inferior",
+      "excluir": "variaci",
+      "periodicidad": "D"
+    },
+    "diario": true,
+    "variacion": "porcentual",
+    "nombreDiario": {
+      "sujeto": "el límite inferior de la banda",
+      "sube": "subió",
+      "baja": "bajó"
+    },
+    "tituloDiario": "Banda cambiaria: límite inferior, día a día",
+    "graficoDiario": "Límite inferior de la banda cambiaria (pesos por dólar), en función del tiempo",
+    "tituloVariacion": "Variación diaria del piso de la banda",
+    "graficoVariacion": "Variación porcentual diaria del límite inferior de la banda cambiaria, en función del tiempo",
+    "minPuntos": 10,
+    "soloDerivada": true
+  },
+  {
+    "clave": "tasa_tamar",
+    "seccion": "dinero-y-tasas",
+    "unidad": "%",
+    "titulo": "Tasa TAMAR",
+    "grafico": "Tasa de interés TAMAR de bancos privados (% nominal anual) en función del tiempo",
+    "frase": "En {x}, la tasa TAMAR era de {v} anual.",
+    "bcra": {
+      "buscar": "tamar.*bancos privados",
+      "excluir": "e\\.a|efectiva|variaci",
+      "periodicidad": "D"
+    },
+    "minPuntos": 12
+  },
+  {
+    "clave": "uva",
+    "seccion": "dinero-y-tasas",
+    "unidad": "$",
+    "titulo": "Unidad de Valor Adquisitivo (UVA)",
+    "grafico": "Valor de la Unidad de Valor Adquisitivo (UVA, en pesos) en función del tiempo",
+    "frase": "En {x}, la UVA valía {v}.",
+    "bcra": {
+      "buscar": "unidad de valor adquisitivo|\\buva\\b",
+      "excluir": "variaci",
+      "periodicidad": "D"
+    }
+  },
+  {
+    "clave": "icl",
+    "seccion": "precios",
+    "unidad": "num",
+    "titulo": "Índice para contratos de alquiler (ICL)",
+    "grafico": "Índice para Contratos de Locación (ICL, base 30-6-2020 = 1) que se usa para actualizar alquileres, en función del tiempo",
+    "frase": "En {x}, el ICL era de {v} (base 30-6-2020 = 1).",
+    "bcra": {
+      "buscar": "locaci[oó]n|\\bicl\\b",
+      "excluir": "variaci",
+      "periodicidad": "D"
+    }
   }
 ]

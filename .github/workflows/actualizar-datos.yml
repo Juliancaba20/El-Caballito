@@ -1,9 +1,14 @@
-name: Actualizar datos del INDEC
+name: Actualizar datos
 
 on:
   schedule:
-    - cron: "0 22 * * *" # 19:00 hora de Argentina; el INDEC publica a las 16:00
+    - cron: "0 22 * * *"      # completa, 19:00 de Argentina: INDEC + todas las demás fuentes
+    - cron: "0 13,17 * * 1-5" # días hábiles, 10:00 y 14:00 de Argentina: solo dólar, Banco Central y mercado
   workflow_dispatch:
+
+concurrency:
+  group: datos
+  cancel-in-progress: false
 
 permissions:
   contents: write
@@ -16,19 +21,26 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Descargar tablas del INDEC
+      - name: Descargar tablas del INDEC (solo en la actualización completa)
+        if: github.event_name == 'workflow_dispatch' || github.event.schedule == '0 22 * * *'
         continue-on-error: true
         env:
           INDEC_API_TOKEN: ${{ secrets.INDEC_API_TOKEN }}
         run: node scripts/fetch-indec.mjs
-      - name: Descargar series de datos.gob.ar
+      - name: Banco Central
+        run: node scripts/fetch-bcra.mjs
+      - name: Dólar paralelo y riesgo país
+        run: node scripts/fetch-mercado.mjs
+      - name: Series de datos.gob.ar
         run: node scripts/fetch-series.mjs
+      - name: Comparaciones internacionales
+        run: node scripts/fetch-mundo.mjs
       - name: Preparar vistas
         run: |
           if [ -f data/raw/ipc_nacional.ndjson.gz ]; then node scripts/preparar-vistas.mjs; else node scripts/unir-series.mjs; fi
-      - name: Guardar datos para el sitio
+      - name: Guardar datos para el sitio (solo si cambiaron)
         run: |
           git config user.name "el-caballito-bot"
           git config user.email "bot@users.noreply.github.com"
           git add -A data config
-          git diff --cached --quiet || (git commit -m "Actualiza datos del sitio" && git push)
+          git diff --cached --quiet || (git commit -m "Actualiza datos del sitio" && git pull --rebase origin main && git push)

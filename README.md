@@ -9,15 +9,29 @@ cp .env.example .env.local   # completar INDEC_API_TOKEN
 npm run dev
 ```
 
-## Datos
-- `npm run datos`: descarga las 19 tablas del INDEC (`data/raw/`, no se sube a git), las series de datos.gob.ar (`data/series/`) y prepara las vistas (`data/vistas.json`).
-- `npm run series`: solo las series de datos.gob.ar y las vistas (no vuelve a bajar el INDEC).
-- `npm run vistas`: solo regenera las vistas.
-- `npm run series:buscar -- "tipo de cambio"`: busca ids de series en datos.gob.ar. Para sumar una serie, agréguela a `config/series.json`.
-- Qué serie se usó en cada caso queda registrado en `config/series-elegidas.json`.
+## Datos y fuentes
+| Fuente | Qué aporta | Comando |
+|---|---|---|
+| INDEC (Catálogo API-INDEC, con token) | precios, actividad, comercio exterior, trabajo, población | `npm run datos` |
+| Banco Central (API Estadísticas Monetarias v4.0) | dólar, bandas, reservas, tasas, base monetaria, REM, ICL, UVA | `npm run series` |
+| datos.gob.ar (Series de Tiempo) | recaudación, resultado fiscal, PIB, salarios, energía y más | `npm run series` |
+| Banco Mundial y FMI | comparación con Brasil, Chile y México; proyecciones | `npm run series` |
+| ArgentinaDatos.com (**no oficial**) | dólar blue, MEP, CCL y riesgo país | `npm run series` |
 
-La actualización diaria corre en GitHub Actions (secreto `INDEC_API_TOKEN`) y solo guarda cambios si los datos cambiaron.
-El sitio nunca consulta al INDEC: lee los archivos guardados. El Explorador de series sí consulta datos.gob.ar, con caché de un día.
+- `npm run datos`: todo, incluyendo las tablas del INDEC (se guardan en `data/raw/`, que no se sube a git).
+- `npm run series`: todo menos el INDEC (no necesita `data/raw`).
+- `npm run vistas`: solo regenera las vistas del INDEC desde `data/raw`.
+- `npm run series:buscar -- "tipo de cambio"`: busca ids de series en datos.gob.ar.
+- Cada serie de `config/series.json` declara su fuente principal (`bcra` o `mercado`) y, si corresponde, un respaldo en datos.gob.ar (`buscar`). La que se usó queda en `config/series-elegidas.json`. Las que no se encuentran se omiten y la consola explica por qué.
+- Cada gráfico muestra la fecha del último dato publicado por su fuente y avisa cuando está atrasado.
+
+La actualización corre en GitHub Actions: completa a diario y, en días hábiles, dos veces más solo con el dólar, el Banco Central y el mercado. Solo guarda cambios si los datos cambiaron.
+El sitio nunca consulta al INDEC ni al BCRA: lee los archivos guardados. El Explorador de series sí consulta datos.gob.ar, con caché de un día.
+
+## Pruebas
+- `npm test`: pruebas unitarias (formatos, escalas, reglas de selección de series con casos reales, gráficos combinados, integridad de los datos publicados).
+- `npm run test:e2e`: pruebas en navegador (carga de todas las páginas, pantallas de 375 y 1920 px, modo oscuro, teclado, mapas y accesibilidad WCAG 2.2 AA en claro y oscuro). Requiere `npx playwright install chromium` la primera vez.
+- Se ejecutan solas en GitHub en cada cambio de código (`.github/workflows/ci.yml`).
 
 ## Mapas
 `public/geo/` contiene los mapas de provincias y departamentos (ya generados). Solo hace falta regenerarlos si cambia la fuente: ver `scripts/geo/generar-geometria.mjs` y `data/geo/fuente/LEEME.txt`.

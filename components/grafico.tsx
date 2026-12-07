@@ -2,33 +2,19 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { formato, type Frecuencia, type Vista } from "@/lib/formato";
+import { marcas } from "@/lib/escala";
 import { Mapa } from "./mapa";
 
 const ESTILOS = [
   { color: "var(--sky)", dash: undefined },
   { color: "var(--ink)", dash: undefined },
-  { color: "var(--muted)", dash: "6 5" },
+  { color: "var(--muted)", dash: "7 5" },
   { color: "var(--muted)", dash: "2 4" },
+  { color: "var(--sky)", dash: "7 5" },
+  { color: "var(--ink)", dash: "2 4" },
 ];
 const POR_AÑO: Record<Frecuencia, number> = { dia: 365, mes: 12, trimestre: 4, semestre: 2, año: 1 };
 const RANGOS = [{ txt: "Todo", años: 0 }, { txt: "10 años", años: 10 }, { txt: "5 años", años: 5 }, { txt: "2 años", años: 2 }];
-
-// Marcas "redondas" que SIEMPRE cubren todo el rango de los datos (el último valor nunca queda por encima de la última marca).
-function marcas(min: number, max: number, n = 4): number[] {
-  if (!(max > min)) max = min + 1;
-  const paso0 = (max - min) / n;
-  const mag = 10 ** Math.floor(Math.log10(paso0));
-  const norm = paso0 / mag;
-  const paso = (norm <= 1 ? 1 : norm <= 2 ? 2 : norm <= 5 ? 5 : 10) * mag;
-  const ini = Math.floor(min / paso + 1e-9) * paso;
-  const out: number[] = [];
-  for (let i = 0; i < 60; i++) {
-    const v = Number((ini + paso * i).toFixed(10));
-    out.push(v);
-    if (v >= max - paso * 1e-9) break;
-  }
-  return out;
-}
 
 function useAncho<T extends HTMLElement>() {
   const ref = useRef<T>(null);
@@ -44,29 +30,38 @@ function useAncho<T extends HTMLElement>() {
   return [ref, w] as const;
 }
 
+const boton = "rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors";
+
 function Lineas({ vista }: { vista: Vista }) {
   const id = useId();
   const [ref, W] = useAncho<HTMLDivElement>();
   const frec = vista.frec ?? "mes";
-  const total = Math.max(...(vista.series ?? []).map((s) => s.puntos.length));
+  const todas = vista.series ?? [];
+  const xsTodos = vista.xs ?? todas[0].puntos.map((p) => p.x);
+  const total = xsTodos.length;
   const [rango, setRango] = useState(total > 20 * POR_AÑO[frec] && frec !== "dia" ? 1 : 0); // más de 20 años: arranca en los últimos 10
   const [sel, setSel] = useState<number | null>(null);
+  const [tabla, setTabla] = useState(false);
   const rangos = RANGOS.filter((r) => r.años === 0 || r.años * POR_AÑO[frec] < total);
   const años = RANGOS[rango]?.años ?? 0;
   const n = años ? años * POR_AÑO[frec] : Infinity;
   // Todo se recalcula a partir de lo que se ve: si aparece un dato enorme, el eje se ajusta solo.
-  const series = (vista.series ?? []).map((s) => ({ ...s, puntos: s.puntos.slice(-n) }));
-  const len = Math.max(...series.map((s) => s.puntos.length));
-  const todos = series.flatMap((s) => s.puntos.map((p) => p.y));
+  const xs = xsTodos.slice(-n);
+  const pos = new Map(xs.map((x, i) => [x, i]));
+  const series = todas
+    .map((s) => ({ nombre: s.nombre, pts: s.puntos.filter((p) => pos.has(p.x)).map((p) => ({ ...p, i: pos.get(p.x)! })) }))
+    .filter((s) => s.pts.length);
+  const len = xs.length;
+  const todos = series.flatMap((s) => s.pts.map((p) => p.y));
   const ticks = marcas(Math.min(0, ...todos), Math.max(0, ...todos));
-  const min = ticks[0], max = ticks[ticks.length - 1];
+  const min = ticks[0], max = ticks[ticks.length - 1] || 1;
   const etiquetasY = ticks.map((t) => formato(t, vista.unidad).replace(" millones", " M").replace(" billones", " bill."));
   const H = Math.round(Math.min(380, Math.max(240, W * 0.4)));
   const L = Math.min(130, Math.max(46, Math.max(...etiquetasY.map((e) => e.length)) * 6.6 + 14)), R = 16, T = 14, B = 30;
-  const sx = (i: number, l: number) => L + (l <= 1 ? 0 : (i * (W - L - R)) / (l - 1));
+  const sx = (i: number) => L + (len <= 1 ? 0 : (i * (W - L - R)) / (len - 1));
   const sy = (v: number) => T + (1 - (v - min) / (max - min || 1)) * (H - T - B);
   const idx = Math.min(sel ?? len - 1, len - 1);
-  const base = series[0].puntos;
+  const valorEn = (s: (typeof series)[number]) => s.pts.find((p) => p.i === idx);
 
   function mover(e: React.PointerEvent<SVGSVGElement>) {
     const r = e.currentTarget.getBoundingClientRect();
@@ -76,19 +71,25 @@ function Lineas({ vista }: { vista: Vista }) {
 
   return (
     <div ref={ref}>
-      {rangos.length > 1 && (
-        <div role="group" aria-label="Período mostrado" className="mb-3 flex flex-wrap gap-2">
-          {rangos.map((r) => {
-            const i = RANGOS.indexOf(r);
-            return (
-              <button key={r.txt} type="button" aria-pressed={rango === i} onClick={() => { setRango(i); setSel(null); }}
-                className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors ${rango === i ? "border-sky bg-sky text-on-sky" : "border-line text-muted hover:bg-sky-soft"}`}>
-                {r.txt}
-              </button>
-            );
-          })}
+      <div className="mb-3 flex flex-wrap items-center gap-2">
+        {rangos.length > 1 && (
+          <div role="group" aria-label="Período mostrado" className="flex flex-wrap gap-2">
+            {rangos.map((r) => {
+              const i = RANGOS.indexOf(r);
+              return (
+                <button key={r.txt} type="button" aria-pressed={rango === i} onClick={() => { setRango(i); setSel(null); }}
+                  className={`${boton} ${rango === i ? "border-sky-strong bg-sky-strong text-on-sky" : "border-line text-muted hover:bg-sky-soft"}`}>
+                  {r.txt}
+                </button>
+              );
+            })}
+          </div>
+        )}
+        <div role="group" aria-label="Recorrer los datos" className="ml-auto flex gap-2">
+          <button type="button" aria-label="Dato anterior" onClick={() => setSel(Math.max(0, idx - 1))} className={`${boton} border-line text-muted hover:bg-sky-soft`}>◀</button>
+          <button type="button" aria-label="Dato siguiente" onClick={() => setSel(Math.min(len - 1, idx + 1))} className={`${boton} border-line text-muted hover:bg-sky-soft`}>▶</button>
         </div>
-      )}
+      </div>
       <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={vista.grafico} className="block max-w-full touch-pan-y"
         onPointerMove={mover} onPointerDown={mover} onPointerLeave={() => setSel(null)}>
         <defs><clipPath id={id}><rect x={L} y={T - 3} width={W - L - R} height={H - T - B + 6} /></clipPath></defs>
@@ -99,32 +100,51 @@ function Lineas({ vista }: { vista: Vista }) {
           </g>
         ))}
         {(W < 560 ? [0, 0.5, 1] : [0, 0.25, 0.5, 0.75, 1]).map((k) => {
-          const i = Math.round(k * (base.length - 1));
-          return <text key={k} x={sx(i, base.length)} y={H - 8} fontSize={11} textAnchor={k === 0 ? "start" : k === 1 ? "end" : "middle"} fill="var(--muted)">{base[i].x}</text>;
+          const i = Math.round(k * (len - 1));
+          return <text key={k} x={sx(i)} y={H - 8} fontSize={11} textAnchor={k === 0 ? "start" : k === 1 ? "end" : "middle"} fill="var(--muted)">{xs[i]}</text>;
         })}
         <g clipPath={`url(#${id})`}>
           {series.map((s, k) => (
-            <path key={s.nombre} fill="none" stroke={ESTILOS[k].color} strokeDasharray={ESTILOS[k].dash} strokeWidth={2.5} strokeLinejoin="round"
-              d={s.puntos.map((p, i) => `${i ? "L" : "M"}${sx(i, s.puntos.length).toFixed(1)},${sy(p.y).toFixed(1)}`).join(" ")} />
+            <path key={s.nombre} fill="none" stroke={ESTILOS[k % ESTILOS.length].color} strokeDasharray={ESTILOS[k % ESTILOS.length].dash} strokeWidth={2.5} strokeLinejoin="round"
+              d={s.pts.map((p, j) => `${j ? "L" : "M"}${sx(p.i).toFixed(1)},${sy(p.y).toFixed(1)}`).join(" ")} />
           ))}
         </g>
-        {series.map((s, k) => s.puntos[idx] && (
-          <circle key={s.nombre} cx={sx(idx, s.puntos.length)} cy={sy(s.puntos[idx].y)} r={5} fill="var(--bg)" stroke={ESTILOS[k].color} strokeWidth={2.5} />
-        ))}
+        {series.map((s, k) => { const p = valorEn(s); return p && (
+          <circle key={s.nombre} cx={sx(idx)} cy={sy(p.y)} r={5} fill="var(--bg)" stroke={ESTILOS[k % ESTILOS.length].color} strokeWidth={2.5} />
+        ); })}
       </svg>
       <ul className="mt-3 space-y-1 text-sm" aria-live="polite">
         {series.map((s, k) => {
-          const p = s.puntos[Math.min(idx, s.puntos.length - 1)];
+          const p = valorEn(s);
           return (
             <li key={s.nombre} className="flex flex-wrap items-baseline gap-x-3">
-              <span aria-hidden className="inline-block h-0.5 w-6 self-center" style={{ background: ESTILOS[k].color }} />
+              <span aria-hidden className="inline-block h-0.5 w-6 self-center" style={{ background: ESTILOS[k % ESTILOS.length].color }} />
               <span className="text-muted">{s.nombre}</span>
-              <strong className="font-semibold">{formato(p.y, vista.unidad)}</strong>
-              <span className="text-muted">({p.x}{p.prov ? ", dato provisorio" : ""})</span>
+              <strong className="font-semibold">{p ? formato(p.y, vista.unidad) : "sin dato"}</strong>
+              <span className="text-muted">({xs[idx]}{p?.prov ? ", dato provisorio" : ""})</span>
             </li>
           );
         })}
       </ul>
+      <details className="mt-3 text-sm" onToggle={(e) => setTabla(e.currentTarget.open)}>
+        <summary className="cursor-pointer text-muted hover:text-ink">Ver los datos en una tabla</summary>
+        {tabla && (
+          <div tabIndex={0} role="region" aria-label={`Tabla de datos: ${vista.titulo}`} className="mt-2 max-h-64 overflow-auto border-y border-line">
+            <table className="w-full text-left">
+              <caption className="sr-only">{vista.grafico}</caption>
+              <thead><tr className="text-muted"><th scope="col" className="py-1 pr-4 font-medium">Período</th>{series.map((s) => <th key={s.nombre} scope="col" className="py-1 pr-4 font-medium">{s.nombre}</th>)}</tr></thead>
+              <tbody>
+                {[...xs].reverse().slice(0, 300).map((x) => (
+                  <tr key={x} className="border-t border-line">
+                    <th scope="row" className="whitespace-nowrap py-1 pr-4 font-normal">{x}</th>
+                    {series.map((s) => { const p = s.pts.find((q) => q.x === x); return <td key={s.nombre} className="whitespace-nowrap py-1 pr-4">{p ? formato(p.y, vista.unidad) : "—"}</td>; })}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </details>
     </div>
   );
 }
