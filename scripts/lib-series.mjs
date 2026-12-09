@@ -99,17 +99,19 @@ export function vistasDerivadas(todas) {
     armar("brecha_cambiaria", "Brecha cambiaria", "Diferencia porcentual entre el dólar blue y el dólar oficial, en función del tiempo", "Brecha (dólar blue contra oficial)", brecha, "Sin brecha", ref,
       (x, v) => `En ${x}, el dólar blue costaba ${dec(v)}% ${v >= 0 ? "más" : "menos"} que el oficial.`, "BCRA y datos.gob.ar");
   }
-  // --- dólar mayorista dentro de las bandas cambiarias (todas del BCRA, en un mismo gráfico) ---
-  const dd = por.dolar_oficial_diario, bs = por.banda_superior_diario, bi = por.banda_inferior_diario;
-  if (dd && bs && bi) {
-    const A = mapa(dd), B = mapa(bs), C = mapa(bi);
-    const comunes = labels(dd).filter((x) => B.has(x) && C.has(x));
-    if (comunes.length > 30) {
-      const ult = comunes[comunes.length - 1], a = A.get(ult), techo = B.get(ult), piso = C.get(ult);
-      salida.push({ id: "dolar_y_bandas", seccion: "dolar-y-reservas", destacado: false, titulo: "Dólar y bandas cambiarias", grafico: "Dólar mayorista (Comunicación A 3500) y límites superior e inferior de la banda cambiaria del BCRA, en pesos por dólar, en función del tiempo",
+  // --- dólar dentro de las bandas cambiarias (todas del BCRA, en un mismo gráfico) ---
+  // Los límites de la banda se publican solo cuando cambian: cada día se usa el último valor vigente.
+  const dd = por.dolar_oficial_diario, Dp = leer("data/series/dolar_oficial_diario.json")?.puntos, Sp = leer("data/series/banda_superior_diario.json")?.puntos, Ip = leer("data/series/banda_inferior_diario.json")?.puntos;
+  if (dd && Dp && Sp && Ip) {
+    const vigente = (pts) => { const o = [...pts].sort((x, y) => x.f.localeCompare(y.f)); let j = -1; return (f) => { while (j + 1 < o.length && o[j + 1].f <= f) j++; return j >= 0 ? o[j].y : undefined; }; };
+    const techoEn = vigente(Sp), pisoEn = vigente(Ip);
+    const filas = Dp.map((p) => ({ x: p.x, a: p.y, t: techoEn(p.f), i: pisoEn(p.f) })).filter((p) => p.t !== undefined && p.i !== undefined);
+    if (filas.length > 30) {
+      const u = filas[filas.length - 1];
+      salida.push({ id: "dolar_y_bandas", seccion: "dolar-y-reservas", destacado: false, titulo: "Dólar y bandas cambiarias", grafico: "Dólar oficial y límites superior e inferior de la banda cambiaria del BCRA, en pesos por dólar, en función del tiempo",
         unidad: "$", tipo: "lineas", frec: "dia", fuente: "Banco Central de la República Argentina (BCRA)", ultimoDato: dd.ultimoDato,
-        series: [{ nombre: "Dólar mayorista", puntos: comunes.map((x) => ({ x, y: A.get(x) })) }, { nombre: "Techo de la banda", puntos: comunes.map((x) => ({ x, y: B.get(x) })) }, { nombre: "Piso de la banda", puntos: comunes.map((x) => ({ x, y: C.get(x) })) }],
-        frase: `En ${ult}, el dólar mayorista cerró a ${fmtU(a, "$")}, dentro de una banda de ${fmtU(piso, "$")} a ${fmtU(techo, "$")}: le faltaba ${dec((techo / a - 1) * 100)}% para llegar al techo y estaba ${dec((a / piso - 1) * 100)}% por encima del piso.` });
+        series: [{ nombre: "Dólar oficial", puntos: filas.map((p) => ({ x: p.x, y: p.a })) }, { nombre: "Techo de la banda", puntos: filas.map((p) => ({ x: p.x, y: p.t })) }, { nombre: "Piso de la banda", puntos: filas.map((p) => ({ x: p.x, y: p.i })) }],
+        frase: `En ${u.x}, el dólar oficial cerró a ${fmtU(u.a, "$")}, dentro de una banda de ${fmtU(u.i, "$")} a ${fmtU(u.t, "$")}: le faltaba ${dec((u.t / u.a - 1) * 100)}% para llegar al techo y estaba ${dec((u.a / u.i - 1) * 100)}% por encima del piso.` });
     }
   }
   // --- inflación esperada por el mercado (BCRA) contra inflación real (INDEC) ---

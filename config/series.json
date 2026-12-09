@@ -30,9 +30,15 @@
     "tituloVariacion": "Variación diaria del dólar oficial",
     "graficoVariacion": "Variación porcentual diaria del dólar oficial respecto del día anterior, en función del tiempo",
     "bcra": {
-      "buscar": "mayorista.*3500|3500.*(referencia|mayorista)",
-      "excluir": "promedio|variaci|minorista|bandas|l[ií]mite",
-      "periodicidad": "D"
+      "buscar": "tipo de cambio.*(mayorista|referencia)|(mayorista|referencia).*tipo de cambio|a ?3500",
+      "excluir": "minorista|bandas|l[ií]mite|promedio|variaci|euro|real|yuan|compra",
+      "periodicidad": "D",
+      "unidad": "pesos|\\$|ARS|argentinos",
+      "pista": "tipo de cambio mayorista referencia"
+    },
+    "bcraCambiaria": {
+      "moneda": "USD",
+      "desde": "2010-01-01"
     }
   },
   {
@@ -67,8 +73,11 @@
     "graficoVariacion": "Variación diaria de las reservas internacionales (millones de dólares) respecto del día anterior, en función del tiempo",
     "bcra": {
       "buscar": "^reservas internacionales",
-      "excluir": "variaci|oro|pasivo|prom",
-      "periodicidad": "D"
+      "excluir": "variaci|oro|pasivo|prom|pesos|ARS",
+      "unidad": "USD|d[oó]lar",
+      "periodicidad": "D",
+      "id": 1,
+      "pista": "reservas internacionales"
     }
   },
   {
@@ -203,8 +212,9 @@
     "excluir": "discontinuada|2001|variaci|bilateral|brasil|estados unidos|china",
     "minPuntos": 12,
     "bcra": {
-      "buscar": "itcrm|tipo de cambio real multilateral",
-      "excluir": "variaci|bilateral"
+      "buscar": "real multilateral|itcrm|cambio real",
+      "excluir": "variaci|bilateral",
+      "pista": "tipo de cambio real multilateral"
     }
   },
   {
@@ -354,8 +364,10 @@
     "exigirUnidad": "porcent|%",
     "minPuntos": 12,
     "bcra": {
-      "buscar": "inflaci[oó]n esperada.*rem.*12 meses.*mediana",
-      "excluir": "variaci"
+      "buscar": "(rem|expectativ|esperad).*inflaci|inflaci.*(rem|expectativ|esperad)",
+      "excluir": "variaci|desv|m[aá]xim|m[ií]nim|percentil|tipo de cambio|d[oó]lar|pbi|tasa",
+      "preferir": "12 meses|pr[oó]ximos 12|mediana",
+      "pista": "inflacion esperada expectativas REM"
     }
   },
   {
@@ -581,30 +593,6 @@
     "minPuntos": 12
   },
   {
-    "clave": "dolar_minorista",
-    "seccion": "dolar-y-reservas",
-    "unidad": "$",
-    "titulo": "Dólar minorista (promedio de bancos)",
-    "grafico": "Tipo de cambio minorista (pesos por dólar, promedio vendedor de bancos, Comunicación B 9791 del BCRA) en función del tiempo",
-    "frase": "En {x}, el dólar minorista (promedio vendedor de los bancos) cerró a {v}.",
-    "bcra": {
-      "buscar": "minorista.*9791|9791.*minorista",
-      "excluir": "variaci|compra",
-      "periodicidad": "D"
-    },
-    "diario": true,
-    "variacion": "porcentual",
-    "nombreDiario": {
-      "sujeto": "el dólar minorista",
-      "sube": "subió",
-      "baja": "bajó"
-    },
-    "tituloDiario": "Dólar minorista, día a día",
-    "graficoDiario": "Cotización diaria del dólar minorista (pesos por dólar), últimos dos años, en función del tiempo",
-    "tituloVariacion": "Variación diaria del dólar minorista",
-    "graficoVariacion": "Variación porcentual diaria del dólar minorista respecto del día anterior, en función del tiempo"
-  },
-  {
     "clave": "banda_superior",
     "seccion": "dolar-y-reservas",
     "unidad": "$",
@@ -628,7 +616,8 @@
     "tituloVariacion": "Variación diaria del techo de la banda",
     "graficoVariacion": "Variación porcentual diaria del límite superior de la banda cambiaria, en función del tiempo",
     "minPuntos": 10,
-    "soloDerivada": true
+    "soloDerivada": true,
+    "maxAtrasoDias": 400
   },
   {
     "clave": "banda_inferior",
@@ -654,7 +643,8 @@
     "tituloVariacion": "Variación diaria del piso de la banda",
     "graficoVariacion": "Variación porcentual diaria del límite inferior de la banda cambiaria, en función del tiempo",
     "minPuntos": 10,
-    "soloDerivada": true
+    "soloDerivada": true,
+    "maxAtrasoDias": 400
   },
   {
     "clave": "tasa_tamar",

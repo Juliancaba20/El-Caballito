@@ -6,18 +6,24 @@ export const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
 export const iso = (d) => d.toISOString().slice(0, 10);
 const MES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
 
-export async function pedirJSON(url, { intentos = 4, headers = {} } = {}) {
+// Pide un JSON con reintentos. Si se agotan, LANZA un error que dice qué pasó (antes devolvía vacío y ocultaba el motivo).
+export async function pedirJSON(url, { intentos = 4, headers = {}, espera = 1000 } = {}) {
+  let ultimo = "sin respuesta";
   for (let i = 1; i <= intentos; i++) {
     try {
       const res = await fetch(url, { headers: { Accept: "application/json", ...headers } });
       if (res.ok) return await res.json();
-      if (res.status === 429 || res.status >= 500) { await dormir(1000 * 2 ** i); continue; }
-      throw new Error(`HTTP ${res.status}`);
+      ultimo = `HTTP ${res.status}`;
+      if (res.status !== 429 && res.status < 500) throw new Error(ultimo); // error definitivo: no tiene sentido reintentar
+      const pausa = Number(res.headers.get("retry-after")) * 1000 || espera * 2 ** i; // respeta el pedido del servidor
+      if (i < intentos) await dormir(Math.min(pausa, 60_000));
     } catch (e) {
-      if (i === intentos) throw e;
-      await dormir(1000 * 2 ** i);
+      if (/^HTTP 4\d\d$/.test(e.message) && e.message !== "HTTP 429") throw e;
+      ultimo = e.message === "HTTP 429" ? "HTTP 429 (demasiadas consultas)" : e.message;
+      if (i < intentos) await dormir(espera * 2 ** i);
     }
   }
+  throw new Error(`${ultimo} tras ${intentos} intentos`);
 }
 
 export function etiqueta(f, frec) {

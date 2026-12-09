@@ -23,6 +23,9 @@ beforeAll(async () => {
   writeFileSync(path.join(dir, "data/series/dolar_oficial.json"), esc({ clave: "dolar_oficial", origen: "bcra", fuenteTexto: "BCRA", frec: "mes", frecOriginal: "dia", ultima: "2026-10-30", unidadApi: "$ por USD", puntos: mensual(30, (i) => 100 + i * 10) }));
   writeFileSync(path.join(dir, "data/series/dolar_oficial_diario.json"), esc({ clave: "dolar_oficial", frec: "dia", puntos: diario(60, (i) => 1000 + i * 10) }));
   writeFileSync(path.join(dir, "data/series/base_monetaria.json"), esc({ clave: "base_monetaria", origen: "datosgob", fuente: "MECON", frec: "mes", ultima: "2026-09-01", unidadApi: "Miles de pesos", puntos: mensual(20, () => 41_000_000_000) }));
+  // la banda se publica solo cuando cambia (dos valores en 60 días)
+  writeFileSync(path.join(dir, "data/series/banda_superior_diario.json"), esc({ clave: "banda_superior", frec: "dia", puntos: [diario(1, () => 1600)[0], { ...diario(31, () => 1700)[30] }] }));
+  writeFileSync(path.join(dir, "data/series/banda_inferior_diario.json"), esc({ clave: "banda_inferior", frec: "dia", puntos: [diario(1, () => 900)[0]] }));
   writeFileSync(path.join(dir, "data/series/banda_superior.json"), esc({ clave: "banda_superior", origen: "bcra", fuenteTexto: "BCRA", frec: "mes", ultima: "2026-10-30", puntos: mensual(5, (i) => 1500 + i) }));
   writeFileSync(path.join(dir, "data/mundo/mundo_inflacion.json"), esc({ clave: "mundo_inflacion",
     wb: { ARG: [{ a: 2022, y: 72 }, { a: 2023, y: 133 }, { a: 2024, y: 220 }], BRA: [{ a: 2022, y: 9 }, { a: 2023, y: 4.6 }, { a: 2024, y: 4.4 }] },
@@ -79,6 +82,19 @@ describe("gráficos combinados", () => {
   });
   it("no inventa gráficos si falta una de las fuentes", () => {
     expect(lib.vistasDerivadas([]).length).toBe(0);
+  });
+});
+
+describe("dólar y bandas", () => {
+  it("usa el último valor vigente de cada límite aunque no cambie todos los días", () => {
+    const v = lib.vistasDerivadas(lib.vistasDeSeries()).find((x) => x.id === "dolar_y_bandas");
+    expect(v).toBeTruthy();
+    expect(v.series.map((x) => x.nombre)).toEqual(["Dólar oficial", "Techo de la banda", "Piso de la banda"]);
+    const techo = v.series[1].puntos;
+    expect(techo[0].y).toBe(1600);          // antes del cambio rige el valor anterior
+    expect(techo[techo.length - 1].y).toBe(1700); // después del cambio rige el nuevo
+    expect(new Set(v.series.map((x) => x.puntos.length)).size).toBe(1); // las tres líneas comparten fechas
+    expect(v.frase).toMatch(/le faltaba .*% para llegar al techo/);
   });
 });
 

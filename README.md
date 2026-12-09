@@ -13,7 +13,7 @@ npm run dev
 | Fuente | Qué aporta | Comando |
 |---|---|---|
 | INDEC (Catálogo API-INDEC, con token) | precios, actividad, comercio exterior, trabajo, población | `npm run datos` |
-| Banco Central (API Estadísticas Monetarias v4.0) | dólar, bandas, reservas, tasas, base monetaria, REM, ICL, UVA | `npm run series` |
+| Banco Central (APIs Estadísticas Cambiarias v1.0 y Monetarias v4.0) | dólar oficial, bandas, reservas, tasas, base monetaria, ICL, UVA | `npm run series` |
 | datos.gob.ar (Series de Tiempo) | recaudación, resultado fiscal, PIB, salarios, energía y más | `npm run series` |
 | Banco Mundial y FMI | comparación con Brasil, Chile y México; proyecciones | `npm run series` |
 | ArgentinaDatos.com (**no oficial**) | dólar blue, MEP, CCL y riesgo país | `npm run series` |
@@ -22,6 +22,7 @@ npm run dev
 - `npm run series`: todo menos el INDEC (no necesita `data/raw`).
 - `npm run vistas`: solo regenera las vistas del INDEC desde `data/raw`.
 - `npm run series:buscar -- "tipo de cambio"`: busca ids de series en datos.gob.ar.
+- `npm run bcra:buscar -- "reservas"`: lista las variables del Banco Central cuya descripción contiene el texto.
 - Cada serie de `config/series.json` declara su fuente principal (`bcra` o `mercado`) y, si corresponde, un respaldo en datos.gob.ar (`buscar`). La que se usó queda en `config/series-elegidas.json`. Las que no se encuentran se omiten y la consola explica por qué.
 - Cada gráfico muestra la fecha del último dato publicado por su fuente y avisa cuando está atrasado.
 

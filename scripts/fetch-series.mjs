@@ -2,26 +2,16 @@
 // No necesita token. Nunca interrumpe el resto del proceso: si algo falla, lo informa y sigue.
 import { mkdir, readFile, unlink, writeFile } from "node:fs/promises";
 import { LIMITE_POR_FRECUENCIA, evaluarCampo, frecDe } from "./series-reglas.mjs";
+import { pedirJSON } from "./lib-http.mjs";
 
 const BASE = process.env.DATOS_GOB_BASE ?? "https://apis.datos.gob.ar/series/api";
 const MES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
 const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
 const HOY = new Date();
 
-async function pedir(ruta, params, intentos = 4) {
-  const url = `${BASE}${ruta}?${new URLSearchParams(params)}`;
-  for (let i = 1; i <= intentos; i++) {
-    try {
-      const res = await fetch(url, { headers: { Accept: "application/json" } });
-      if (res.ok) return await res.json();
-      if (res.status === 429 || res.status >= 500) { await dormir(1000 * 2 ** i); continue; }
-      throw new Error(`HTTP ${res.status}`);
-    } catch (e) {
-      if (i === intentos) throw e;
-      await dormir(1000 * 2 ** i);
-    }
-  }
-}
+// Un servidor que no responde (límite de consultas, caído, sin red) NO es lo mismo que una serie que no existe.
+const esFallaDeServidor = (e) => /HTTP (429|5\d\d)|sin respuesta|fetch failed|ECONN|ENOTFOUND|ETIMEDOUT|timeout/i.test(String(e?.message));
+const pedir = (ruta, params) => pedirJSON(`${BASE}${ruta}?${new URLSearchParams(params)}`);
 
 function etiqueta(f, frec) {
   const [a, m, d] = f.slice(0, 10).split("-").map(Number);
@@ -37,7 +27,7 @@ const texto = (campo = {}, dataset = {}) => `${campo.title ?? ""} ${campo.descri
 async function probar(id, c) {
   let j;
   try { j = await pedir("/series/", { ids: id, limit: "1", sort: "desc", metadata: "full" }); } // el ÚLTIMO dato, no el primero
-  catch { return { ok: false, motivo: "no existe o no responde", tema: false }; }
+  catch (e) { if (esFallaDeServidor(e)) throw e; return { ok: false, motivo: "no existe", tema: false }; }
   const campo = j.meta?.[1]?.field ?? {};
   const m = evaluarCampo(campo, c);
   if (m) return { ok: false, ...m };
@@ -60,12 +50,12 @@ async function resolver(c, elegidas, rechazos, usadas) {
       const d = await bajar(r.id);
       if (d.puntos.length < (c.minPuntos ?? 6)) { rechazos.push({ txt: `${id} (solo ${d.puntos.length} datos)`, tema: true }); return null; }
       return { sel: r, datos: d };
-    } catch (e) { rechazos.push({ txt: `${id} (error al descargar: ${e.message})`, tema: true }); return null; }
+    } catch (e) { if (esFallaDeServidor(e)) throw e; rechazos.push({ txt: `${id} (error al descargar: ${e.message})`, tema: true }); return null; }
   };
   for (const id of [elegidas[c.clave]?.id, ...[].concat(c.preferido ?? [])]) { const ok = await aceptar(id); if (ok) return ok; }
   for (const q of [].concat(c.buscar)) {
     let r;
-    try { r = await pedir("/search/", { q, limit: "60" }); } catch { continue; }
+    try { r = await pedir("/search/", { q, limit: "60" }); } catch (e) { if (esFallaDeServidor(e)) throw e; continue; }
     for (const it of r.data ?? []) {
       const id = it.field?.id ?? it.id;
       if (!id || vistos.has(id)) continue;
@@ -127,6 +117,7 @@ try {
   await mkdir("data/series", { recursive: true });
   const nuevas = { ...elegidas };
   const usadas = new Set();
+  let fallasSeguidas = 0;
   for (const c of config) {
     if (!c.buscar) continue; // series que solo vienen del BCRA u otra fuente
     const previo = await leer(`data/series/${c.clave}.json`);
@@ -159,8 +150,15 @@ try {
         }
       }
       console.log(`✔ ${c.clave} ← ${sel.id} «${sel.titulo}» [${sel.unidad}] ${d.puntos.length} datos hasta ${d.puntos[d.puntos.length - 1]?.x}, ${d.frec}${sel.descripcion ? `\n     ${sel.descripcion}` : ""}`);
-    } catch (e) { console.log(`⚠ ${c.clave}: ${e.message}`); }
-    await dormir(250);
+      fallasSeguidas = 0;
+    } catch (e) {
+      console.log(`⚠ ${c.clave}: ${e.message}`);
+      if (esFallaDeServidor(e) && ++fallasSeguidas >= 3) {
+        console.log("⚠ datos.gob.ar no está respondiendo (límite de consultas o servidor caído). Se detiene para no insistir; vuelva a intentar en unos minutos. Los datos anteriores se conservan.");
+        break;
+      }
+    }
+    await dormir(400);
   }
   if (JSON.stringify(nuevas) !== JSON.stringify(elegidas)) await writeFile("config/series-elegidas.json", JSON.stringify(nuevas, null, 2));
 } catch (e) {
