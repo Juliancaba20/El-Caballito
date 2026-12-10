@@ -88,5 +88,23 @@
     "titulo": "jubilaciones_pensiones_sist_int_previsional_argentino",
     "unidad": "Millones de pesos",
     "descripcion": "GPN en Jubilaciones y Pensiones del SIPA. Devengado mensual ."
+  },
+  "compras_bcra": {
+    "id": "331.1_COMPRAS_NENAL__39",
+    "titulo": "compras_netas_divisas_al_tesoro_nacional",
+    "unidad": "En millones de pesos",
+    "descripcion": "Compras netas de divisas: Al Tesoro Nacional"
+  },
+  "prestamos_privados": {
+    "id": "334.1_SIST_FINANADO__51",
+    "titulo": "sist_financ_activo_detalle_prestamos_sector_privado",
+    "unidad": "Millones de pesos corrientes",
+    "descripcion": "Sistema Financiero. Activo. Préstamos. Sector Privado"
+  },
+  "terminos_intercambio": {
+    "id": "83.1_ITI_2004_A_27",
+    "titulo": "indice_terminos_intercambio",
+    "unidad": "Índice 2004=100",
+    "descripcion": "Índice de los terminos del intercambio"
   }
 }
