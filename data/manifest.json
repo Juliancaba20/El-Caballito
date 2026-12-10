@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-01T10:59:42.494Z",
+  "actualizado": "2026-12-10T10:39:26.888Z",
   "tablas": [
     {
       "tabla": "canasta-crianza",
@@ -63,15 +63,15 @@
     },
     {
       "tabla": "ipi_manufacturero",
-      "filas": 41667,
-      "esperadas": 41667,
-      "hash": "63b1c3b640a3c6d5"
+      "filas": 41990,
+      "esperadas": 41990,
+      "hash": "5ad11579d2b600e9"
     },
     {
       "tabla": "ipi_minero",
-      "filas": 17784,
-      "esperadas": 17784,
-      "hash": "db10b6efe67a6411"
+      "filas": 17936,
+      "esperadas": 17936,
+      "hash": "b54e38a6b0563880"
     },
     {
       "tabla": "mercado_trabajo_eph",
