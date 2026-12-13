@@ -80,3 +80,20 @@ for (const tema of ["claro", "oscuro"]) {
     });
   }
 }
+
+test("el comparador junta series de distintos organismos y pasa a índice si las unidades difieren", async ({ page }) => {
+  await page.goto("/explorador", { waitUntil: "networkidle" });
+  await page.getByRole("button", { name: /Inflación interanual/ }).first().click();           // INDEC, en %
+  await page.getByRole("button", { name: /Canastas básicas/ }).first().click();                // INDEC, en pesos
+  await expect(page.getByRole("list", { name: "Series elegidas" }).getByRole("listitem")).toHaveCount(2);
+  await expect(page.getByText("Como las series tienen unidades distintas")).toBeVisible();
+  await expect(page.locator("svg[role=img]")).toBeVisible();
+  await page.getByRole("button", { name: /^Quitar Canastas/ }).click();
+  await expect(page.getByRole("list", { name: "Series elegidas" }).getByRole("listitem")).toHaveCount(1);
+});
+
+test("la página de metodología lista todas las fuentes", async ({ page }) => {
+  await page.goto("/metodologia");
+  for (const n of ["INDEC", "BCRA · API Estadísticas Cambiarias", "Datos Argentina", "Banco Mundial", "FMI", "ArgentinaDatos.com"]) await expect(page.getByText(n, { exact: false }).first()).toBeVisible();
+  await expect(page.getByText("No oficial", { exact: true })).toBeVisible();
+});

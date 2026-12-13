@@ -1,6 +1,12 @@
 # El Caballito
 
-Los datos públicos del INDEC, explicados de forma clara. Next.js 16 · Tailwind 4 · Vercel.
+La situación de la Argentina en datos: inflación, pobreza, empleo, actividad, dólar, comercio exterior y más, con información oficial. Next.js 16 · Tailwind 4 · Vercel.
+
+## Puesta en marcha (primera vez)
+1. Cree un repositorio vacío en GitHub y suba todo el contenido de esta carpeta (`git init`, `git add .`, `git commit -m "El Caballito"`, `git branch -M main`, `git remote add origin <url>`, `git push -u origin main`). El archivo `.env.local` no se sube (está en `.gitignore`).
+2. En GitHub, en *Settings → Secrets and variables → Actions*, cree el secreto `INDEC_API_TOKEN` con su token del INDEC.
+3. Importe el repositorio en Vercel (plan gratuito); no hace falta ninguna variable de entorno.
+4. En la pestaña *Actions* de GitHub, ejecute a mano **Actualizar datos** una vez (*Run workflow*): descarga las series del Banco Central, datos.gob.ar y demás fuentes. Después se actualiza sola.
 
 ## Empezar
 ```bash

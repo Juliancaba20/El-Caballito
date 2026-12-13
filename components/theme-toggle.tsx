@@ -24,7 +24,7 @@ export function ThemeToggle() {
       onClick={toggle}
       aria-pressed={dark}
       aria-label={dark ? "Cambiar a modo claro" : "Cambiar a modo oscuro"}
-      className="rounded-full border border-line px-4 py-2 text-sm font-medium text-ink transition-colors hover:bg-sky-soft"
+      className="whitespace-nowrap rounded-full border border-line px-4 py-2 text-sm font-medium text-ink transition-colors hover:bg-sky-soft"
     >
       {dark ? "Modo claro" : "Modo oscuro"}
     </button>

@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
@@ -27,6 +27,13 @@ beforeAll(async () => {
   writeFileSync(path.join(dir, "data/series/banda_superior_diario.json"), esc({ clave: "banda_superior", frec: "dia", puntos: [diario(1, () => 1600)[0], { ...diario(31, () => 1700)[30] }] }));
   writeFileSync(path.join(dir, "data/series/banda_inferior_diario.json"), esc({ clave: "banda_inferior", frec: "dia", puntos: [diario(1, () => 900)[0]] }));
   writeFileSync(path.join(dir, "data/series/banda_superior.json"), esc({ clave: "banda_superior", origen: "bcra", fuenteTexto: "BCRA", frec: "mes", ultima: "2026-10-30", puntos: mensual(5, (i) => 1500 + i) }));
+  const cfg = JSON.parse(readFileSync(path.join(dir, "config/series.json"), "utf8"));
+  for (const [clave, base] of [["dolar_blue", 1100], ["dolar_mep", 1050]]) {
+    cfg.push({ clave, seccion: "dolar-y-reservas", unidad: "$", titulo: clave, grafico: clave, frase: "x {v}", diario: true, variacion: "porcentual" });
+    writeFileSync(path.join(dir, `data/series/${clave}.json`), esc({ clave, origen: "mercado", fuenteTexto: "ArgentinaDatos.com (API pública no oficial; datos de mercado)", frec: "mes", frecOriginal: "dia", ultima: "2026-11-29", puntos: mensual(30, (i) => base + i * 10) }));
+    writeFileSync(path.join(dir, `data/series/${clave}_diario.json`), esc({ clave, frec: "dia", puntos: diario(60, (i) => base + i * 3) }));
+  }
+  writeFileSync(path.join(dir, "config/series.json"), esc(cfg));
   writeFileSync(path.join(dir, "data/mundo/mundo_inflacion.json"), esc({ clave: "mundo_inflacion",
     wb: { ARG: [{ a: 2022, y: 72 }, { a: 2023, y: 133 }, { a: 2024, y: 220 }], BRA: [{ a: 2022, y: 9 }, { a: 2023, y: 4.6 }, { a: 2024, y: 4.4 }] },
     imf: { ARG: [{ a: 2024, y: 219 }, { a: 2025, y: 40 }, { a: 2026, y: 22 }, { a: 2040, y: 5 }] } }));
@@ -95,6 +102,24 @@ describe("dólar y bandas", () => {
     expect(techo[techo.length - 1].y).toBe(1700); // después del cambio rige el nuevo
     expect(new Set(v.series.map((x) => x.puntos.length)).size).toBe(1); // las tres líneas comparten fechas
     expect(v.frase).toMatch(/le faltaba .*% para llegar al techo/);
+  });
+});
+
+describe("todos los dólares en un mismo gráfico", () => {
+  it("junta el oficial (BCRA) con los paralelos (no oficiales) y lo declara", () => {
+    const todas = lib.vistasDeSeries();
+    const mensualV = lib.vistasDerivadas(todas).find((x) => x.id === "dolares_juntos");
+    expect(mensualV.series.map((x) => x.nombre)).toEqual(["Oficial (BCRA)", "MEP", "Blue"]);
+    expect(mensualV.combina).toEqual(["BCRA", "ArgentinaDatos.com"]);
+    expect(mensualV.fuente).toMatch(/no oficial/);
+    expect(mensualV.xs.length).toBeGreaterThan(20);
+  });
+  it("la versión día a día usa el eje de fechas de todas las series", () => {
+    const v = lib.vistasDerivadas(lib.vistasDeSeries()).find((x) => x.id === "dolares_juntos_diario");
+    expect(v.frec).toBe("dia");
+    expect(v.series).toHaveLength(3);
+    for (const s of v.series) for (const p of s.puntos) expect(v.xs).toContain(p.x);
+    expect(v.frase).toMatch(/Último dato de cada uno/);
   });
 });
 

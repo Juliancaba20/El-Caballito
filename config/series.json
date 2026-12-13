@@ -198,6 +198,32 @@
     "graficoVariacion": "Variación porcentual diaria del dólar MEP respecto del día anterior, en función del tiempo"
   },
   {
+    "clave": "dolar_minorista",
+    "seccion": "dolar-y-reservas",
+    "unidad": "$",
+    "titulo": "Dólar minorista (promedio de bancos)",
+    "grafico": "Tipo de cambio minorista (pesos por dólar, promedio vendedor de los bancos) en función del tiempo",
+    "frase": "En {x}, el dólar minorista (promedio vendedor de los bancos) cerró a {v}.",
+    "bcra": {
+      "buscar": "minorista.*promedio vendedor",
+      "excluir": "variaci|compra",
+      "periodicidad": "D",
+      "id": 4,
+      "pista": "tipo de cambio minorista"
+    },
+    "diario": true,
+    "variacion": "porcentual",
+    "nombreDiario": {
+      "sujeto": "el dólar minorista",
+      "sube": "subió",
+      "baja": "bajó"
+    },
+    "tituloDiario": "Dólar minorista, día a día",
+    "graficoDiario": "Cotización diaria del dólar minorista (pesos por dólar, promedio vendedor de los bancos), últimos dos años, en función del tiempo",
+    "tituloVariacion": "Variación diaria del dólar minorista",
+    "graficoVariacion": "Variación porcentual diaria del dólar minorista respecto del día anterior, en función del tiempo"
+  },
+  {
     "clave": "tcrm",
     "seccion": "dolar-y-reservas",
     "unidad": "num",
@@ -364,10 +390,12 @@
     "exigirUnidad": "porcent|%",
     "minPuntos": 12,
     "bcra": {
-      "buscar": "(rem|expectativ|esperad).*inflaci|inflaci.*(rem|expectativ|esperad)",
-      "excluir": "variaci|desv|m[aá]xim|m[ií]nim|percentil|tipo de cambio|d[oó]lar|pbi|tasa",
-      "preferir": "12 meses|pr[oó]ximos 12|mediana",
-      "pista": "inflacion esperada expectativas REM"
+      "buscar": "pr[oó]ximos 12 meses.*(precios al consumidor|inflaci)|(expectativas de mercado|rem).*(precios al consumidor|inflaci)",
+      "excluir": "desv|m[aá]xim|m[ií]nim|percentil|tipo de cambio|d[oó]lar|pbi|tasa|calendario|a[nñ]o",
+      "preferir": "mediana.*12 meses|pr[oó]ximos 12 meses.*mediana",
+      "id": 29,
+      "periodicidad": "M",
+      "pista": "mediana inflacion precios consumidor expectativas"
     }
   },
   {
@@ -458,8 +486,8 @@
       "producción de petróleo"
     ],
     "exigir": "petr[oó]leo",
-    "exigirTitulo": "petr[oó]leo|crudo",
-    "excluir": "variaci|porcentaje|precio|exporta|importa|refina|derivado|ia$|_ia|consumo|reservas|pozo",
+    "exigirTitulo": "^produccion.*(petroleo|crudo)|^(petroleo|crudo)",
+    "excluir": "variaci|porcentaje|precio|exporta|importa|refina|derivado|ia$|_ia|consumo|reservas|pozo|ypf|pan_american|chevron|tecpetrol|pluspetrol|vista|shell|petrolera|capsa|total_austral|compa[nñ]ia|empresa|operadora|(^|_)(sa|ute)(_|$)|cuenca|neuquina|golfo|austral|noroeste|cuyana|provinc|chubut|santa_cruz|mendoza|rio_negro|tierra_del_fuego|salta|formosa|la_pampa",
     "exigirUnidad": "barril|metro|m3|miles|litro",
     "minPuntos": 12
   },
@@ -492,9 +520,10 @@
       "demanda total energía eléctrica cammesa"
     ],
     "exigir": "demanda.*(energ|el[eé]ctric)|energ.*demanda",
-    "excluir": "variaci|porcentaje|potencia|m[aá]xima|precio|residencial|comercial|industrial|ia$|_ia|regi[oó]n",
+    "excluir": "variaci|porcentaje|potencia|m[aá]xima|precio|residencial|comercial|industrial|ia$|_ia|regi[oó]n|empresa|distribuidor|edenor|edesur|cooperativa|(^|_)(sa|s_a)(_|$)|provinc|jujen|principales|gran_usuario",
     "exigirUnidad": "gwh|mwh|energ|kwh",
-    "minPuntos": 12
+    "minPuntos": 12,
+    "exigirTitulo": "demanda.*(total|nacional|sadi|sistema)|(total|nacional|sadi).*demanda"
   },
   {
     "clave": "patentamientos",
@@ -574,8 +603,9 @@
       "trabajo registrado total puestos de trabajo"
     ],
     "exigir": "registrad|sipa",
-    "excluir": "variaci|porcentaje|monotribut|aut[oó]nomo|dom[eé]stico|p[uú]blico|privado|sexo|rama|provincia|salario|remuneraci|_ia",
-    "minPuntos": 12
+    "excluir": "variaci|porcentaje|monotribut|aut[oó]nomo|dom[eé]stico|p[uú]blico|privado|sexo|rama|provincia|salario|remuneraci|_ia|jubilaci|pensi[oó]n|gpn|gasto|haber|prestaci|beneficio|aporte|recaudaci|devengado",
+    "minPuntos": 12,
+    "exigirTitulo": "trabajador|asalariad|empleo|puestos|cotizante"
   },
   {
     "clave": "terminos_intercambio",

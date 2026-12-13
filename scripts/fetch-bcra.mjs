@@ -8,18 +8,37 @@ const BASE_CAMB = process.env.BCRA_CAMBIARIAS_BASE ?? "https://api.bcra.gob.ar/e
 const LIMITE_DIAS = { D: 20, M: 130, T: 320, Q: 320 }; // atraso máximo aceptable del último dato, según periodicidad
 const FREC = { D: "dia", M: "mes", T: "trimestre", Q: "trimestre" };
 
-async function catalogo() {
-  const todo = [];
+// Lee todas las páginas de una consulta al catálogo. Devuelve las variables y la cantidad que informa la API.
+async function paginar(filtros = {}) {
+  const out = [];
   let informadas = null;
   for (let offset = 0; offset < 10000; offset += 1000) {
-    const j = await pedirJSON(`${BASE}/monetarias?limit=1000&offset=${offset}`);
-    todo.push(...(j.results ?? []));
+    const j = await pedirJSON(`${BASE}/monetarias?${new URLSearchParams({ ...filtros, limit: "1000", offset: String(offset) })}`);
+    const r = j.results ?? [];
+    out.push(...r);
     informadas ??= j.metadata?.resultset?.count ?? null;
-    if (!(j.results?.length) || todo.length >= (j.metadata?.resultset?.count ?? 0)) break;
-    await dormir(300);
+    if (r.length < 1000 || out.length >= (informadas ?? Infinity)) break;
+    await dormir(250);
   }
-  console.log(`BCRA: ${todo.length} variables leídas (la API informa ${informadas ?? "?"}).`);
-  return todo;
+  return { out, informadas };
+}
+
+// La API entrega como máximo ~3000 variables por consulta aunque informe más: si faltan, se completa consultando por periodicidad y por categoría.
+async function catalogo() {
+  const { out, informadas } = await paginar();
+  const mapa = new Map(out.map((v) => [v.idVariable, v]));
+  if (informadas && mapa.size < informadas) {
+    const grupos = (campo) => [...new Set(out.map((v) => v[campo]).filter(Boolean))];
+    for (const campo of ["periodicidad", "categoria"]) {
+      for (const valor of grupos(campo)) {
+        if (mapa.size >= informadas) break;
+        try { (await paginar({ [campo]: valor })).out.forEach((v) => mapa.set(v.idVariable, v)); } catch { /* se sigue con lo que haya */ }
+        await dormir(250);
+      }
+    }
+  }
+  console.log(`BCRA: ${mapa.size} variables leídas (la API informa ${informadas ?? "?"}).`);
+  return [...mapa.values()];
 }
 
 // Cotización diaria de una divisa publicada por el BCRA (API Estadísticas Cambiarias v1.0). Para el dólar: pesos por dólar.

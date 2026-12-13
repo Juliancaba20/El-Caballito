@@ -5,6 +5,7 @@ import { leerVistas, formato } from "@/lib/vistas";
 export default async function Inicio() {
   const vistas = await leerVistas();
   const clave = vistas.filter((v) => v.destacado && v.series && !v.oculta);
+  const combinados = vistas.filter((v) => (v.combina?.length ?? 0) > 1 && !v.oculta).slice(0, 9);
 
   return (
     <>
@@ -37,6 +38,22 @@ export default async function Inicio() {
         </section>
       )}
 
+      {combinados.length > 0 && (
+        <section aria-labelledby="combinados" className="pb-14">
+          <h2 id="combinados" className="text-xl font-semibold">Gráficos que combinan varios organismos</h2>
+          <p className="mt-1 max-w-3xl text-muted">Cada uno pone en un mismo gráfico datos de fuentes distintas. Además, en el <Link prefetch={false} href="/explorador" className="text-sky-strong underline underline-offset-4">comparador</Link> usted puede armar los suyos.</p>
+          <ul className="mt-6 grid gap-x-10 gap-y-6 md:grid-cols-2 xl:grid-cols-3">
+            {combinados.map((v) => (
+              <li key={v.id} className="border-t border-line pt-4">
+                <p className="text-xs font-medium uppercase tracking-wide text-muted">{v.combina!.join(" + ")}</p>
+                <Link prefetch={false} href={`/${v.seccion}`} className="mt-1 block text-lg font-medium hover:text-sky-strong">{v.titulo}</Link>
+                <p className="mt-1 text-sm text-muted">{v.frase}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       <section aria-labelledby="temas">
         <h2 id="temas" className="text-xl font-semibold">Secciones</h2>
         <ul className="mt-4 grid gap-x-14 lg:grid-cols-2 3xl:grid-cols-3">
@@ -54,8 +71,8 @@ export default async function Inicio() {
           })}
           <li className="border-t border-line">
             <Link prefetch={false} href="/explorador" className="group block py-6">
-              <span className="text-2xl font-medium tracking-tight transition-colors group-hover:text-sky-strong">Explorador de series</span>
-              <span className="mt-1 block text-muted">Busque entre miles de series de datos.gob.ar y grafique la que quiera.</span>
+              <span className="text-2xl font-medium tracking-tight transition-colors group-hover:text-sky-strong">Comparador de series</span>
+              <span className="mt-1 block text-muted">Combine en un mismo gráfico series del Banco Central, el INDEC, datos.gob.ar y más.</span>
             </Link>
           </li>
         </ul>

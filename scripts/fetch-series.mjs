@@ -39,6 +39,8 @@ async function probar(id, c) {
 }
 
 // Prueba candidatas en orden y devuelve la primera que pasa los filtros Y trae datos suficientes.
+let buscadorCaido = false; // si /search/ no responde, se siguen actualizando las series ya elegidas (solo usan /series/)
+
 async function resolver(c, elegidas, rechazos, usadas) {
   const vistos = new Set(usadas); // las series ya elegidas para otro tema no se reutilizan
   const aceptar = async (id, etiqueta) => {
@@ -54,8 +56,12 @@ async function resolver(c, elegidas, rechazos, usadas) {
   };
   for (const id of [elegidas[c.clave]?.id, ...[].concat(c.preferido ?? [])]) { const ok = await aceptar(id); if (ok) return ok; }
   for (const q of [].concat(c.buscar)) {
+    if (buscadorCaido) { rechazos.push({ txt: "el buscador de datos.gob.ar no está disponible; se volverá a intentar en la próxima actualización", tema: true }); break; }
     let r;
-    try { r = await pedir("/search/", { q, limit: "60" }); } catch (e) { if (esFallaDeServidor(e)) throw e; continue; }
+    try { r = await pedir("/search/", { q, limit: "40" }); } catch (e) {
+      if (esFallaDeServidor(e)) { buscadorCaido = true; console.log("⚠ El buscador de datos.gob.ar no responde; solo se actualizan las series ya elegidas."); break; }
+      continue;
+    }
     for (const it of r.data ?? []) {
       const id = it.field?.id ?? it.id;
       if (!id || vistos.has(id)) continue;
@@ -153,7 +159,7 @@ try {
       fallasSeguidas = 0;
     } catch (e) {
       console.log(`⚠ ${c.clave}: ${e.message}`);
-      if (esFallaDeServidor(e) && ++fallasSeguidas >= 3) {
+      if (esFallaDeServidor(e) && ++fallasSeguidas >= 4) {
         console.log("⚠ datos.gob.ar no está respondiendo (límite de consultas o servidor caído). Se detiene para no insistir; vuelva a intentar en unos minutos. Los datos anteriores se conservan.");
         break;
       }

@@ -5,13 +5,13 @@ import { formato, type Frecuencia, type Vista } from "@/lib/formato";
 import { marcas } from "@/lib/escala";
 import { Mapa } from "./mapa";
 
-const ESTILOS = [
+const ESTILOS = [ // color y trazo: así se distinguen también sin ver los colores
   { color: "var(--sky)", dash: undefined },
   { color: "var(--ink)", dash: undefined },
-  { color: "var(--muted)", dash: "7 5" },
-  { color: "var(--muted)", dash: "2 4" },
-  { color: "var(--sky)", dash: "7 5" },
-  { color: "var(--ink)", dash: "2 4" },
+  { color: "var(--c3)", dash: "8 4" },
+  { color: "var(--c4)", dash: "2 3" },
+  { color: "var(--sky)", dash: "8 4" },
+  { color: "var(--c5)", dash: undefined },
 ];
 const POR_AÑO: Record<Frecuencia, number> = { dia: 365, mes: 12, trimestre: 4, semestre: 2, año: 1 };
 const RANGOS = [{ txt: "Todo", años: 0 }, { txt: "10 años", años: 10 }, { txt: "5 años", años: 5 }, { txt: "2 años", años: 2 }];

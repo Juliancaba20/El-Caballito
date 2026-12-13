@@ -64,3 +64,19 @@ describe("geografía de los mapas", () => {
     for (const i of [...d, ...geo("provincias").items]) { expect(i.d.startsWith("M")).toBe(true); expect(i.bb).toHaveLength(4); }
   });
 });
+
+import { FUENTES } from "@/lib/fuentes";
+
+describe("fuentes declaradas", () => {
+  it("cada fuente tiene dirección segura, qué aporta y cómo se accede", () => {
+    for (const f of FUENTES) { expect(f.direccion, f.nombre).toMatch(/^https:\/\//); expect(f.aporta.length, f.nombre).toBeGreaterThan(20); expect(f.acceso.length, f.nombre).toBeGreaterThan(10); }
+  });
+  it("la única fuente no oficial es ArgentinaDatos y está marcada", () => {
+    expect(FUENTES.filter((f) => f.tipo === "No oficial").map((f) => f.nombre)).toEqual(["ArgentinaDatos.com"]);
+  });
+  it("las fuentes que muestran los gráficos están incluidas en la lista", () => {
+    const vistas: { fuente?: string }[] = existsSync("data/vistas.json") ? JSON.parse(readFileSync("data/vistas.json", "utf8")).vistas : [];
+    const conocidas = /INDEC|BCRA|Banco Central|Datos Argentina|datos\.gob\.ar|Banco Mundial|FMI|Fondo Monetario|ArgentinaDatos|Ministerio|ANSES|MECON|Secretar/i;
+    for (const v of vistas) if (v.fuente) expect(v.fuente, v.fuente).toMatch(conocidas);
+  });
+});

@@ -14,6 +14,9 @@
   --sky: #1a8fe0;
   --sky-soft: #dff0fc;
   --sky-strong: #0a62b0; /* texto y botones: contraste 6,2:1 sobre blanco */
+  --c3: #c2570c; /* naranja */
+  --c4: #1b7f4b; /* verde */
+  --c5: #6d3fb5; /* violeta */
   --on-sky: #ffffff;
 }
 .dark {
@@ -25,6 +28,9 @@
   --sky: #5cc4ff;
   --sky-soft: #0c1a26;
   --sky-strong: #5cc4ff;
+  --c3: #ffb454;
+  --c4: #6fdc8c;
+  --c5: #c4a1ff;
   --on-sky: #000000;
 }
 

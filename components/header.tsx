@@ -11,18 +11,18 @@ export async function Header() {
   const visibles = secciones.filter((s) => tablasDe(s.slug).length > 0 || con.has(s.slug));
   return (
     <header className="border-b border-line">
-      <div className={`${CONTENEDOR} flex flex-wrap items-center justify-between gap-x-6 gap-y-3 py-3 xl:grid xl:grid-cols-[1fr_auto_1fr]`}>
-        <Link prefetch={false} href="/" className="flex items-center gap-3 justify-self-start text-xl font-semibold tracking-tight text-ink">
+      <div className={`${CONTENEDOR} flex flex-wrap items-center justify-between gap-x-6 gap-y-3 py-3 xl:grid xl:grid-cols-[auto_1fr_auto]`}>
+        <Link prefetch={false} href="/" className="flex items-center gap-3 justify-self-start whitespace-nowrap text-xl font-semibold tracking-tight text-ink">
           <Image src="/logo.png" alt="" width={36} height={41} priority className="h-10 w-auto" />
           <span>El <span className="text-sky-strong">Caballito</span></span>
         </Link>
-        <nav aria-label="Principal" className="order-3 flex w-full flex-wrap justify-center gap-x-5 gap-y-1 text-sm text-muted xl:order-none xl:w-auto">
+        <nav aria-label="Principal" className="order-3 flex w-full flex-wrap justify-center gap-x-3.5 gap-y-1 text-[13px] text-muted xl:order-none xl:w-auto xl:px-2 2xl:gap-x-5 2xl:text-sm">
           {visibles.map((s) => (
             <Link prefetch={false} key={s.slug} href={`/${s.slug}`} className="whitespace-nowrap hover:text-sky-strong">{s.titulo}</Link>
           ))}
-          <Link prefetch={false} href="/explorador" className="whitespace-nowrap font-medium text-ink hover:text-sky-strong">Explorador</Link>
+          <Link prefetch={false} href="/explorador" className="whitespace-nowrap font-medium text-ink hover:text-sky-strong">Comparador</Link>
         </nav>
-        <div className="justify-self-end"><ThemeToggle /></div>
+        <div className="justify-self-end whitespace-nowrap"><ThemeToggle /></div>
       </div>
     </header>
   );

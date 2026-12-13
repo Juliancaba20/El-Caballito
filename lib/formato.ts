@@ -10,6 +10,7 @@ export type Vista = {
   frase: string; // el dato concreto más reciente
   fuente?: string;
   ultimoDato?: string; // fecha ISO del último dato publicado por la fuente
+  combina?: string[]; // organismos cuyos datos se combinan en el gráfico
   oculta?: boolean; // se usa para armar otros gráficos pero no se muestra sola
   xs?: string[]; // etiquetas del eje horizontal cuando las series no comparten todas las fechas
   unidad: Unidad;

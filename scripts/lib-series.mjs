@@ -13,7 +13,7 @@ const r2 = (v) => Math.round(v * 100) / 100;
 const dec = (v, d = 1) => Math.abs(v).toLocaleString("es-AR", { maximumFractionDigits: d });
 
 export function configSeries() { return leer("config/series.json") ?? []; }
-export const IDS_DERIVADAS = ["dolar_vs_inflacion", "dolar_vs_inflacion_mensual", "brecha_cambiaria", "dolar_y_bandas", "rem_vs_inflacion", "badlar_vs_inflacion", "salario_vs_canasta"];
+export const IDS_DERIVADAS = ["dolares_juntos", "dolares_juntos_diario", "ingresos_vs_canasta", "tasas_vs_inflacion", "dolar_vs_inflacion", "dolar_vs_inflacion_mensual", "brecha_cambiaria", "dolar_y_bandas", "rem_vs_inflacion", "badlar_vs_inflacion", "salario_vs_canasta"];
 export const configMundo = () => leer("config/mundo.json") ?? [];
 
 export function vistasDeSeries() {
@@ -80,7 +80,7 @@ export function vistasDerivadas(todas) {
     const comunes = [...A.keys()].filter((x) => B.has(x));
     if (comunes.length < 12) return;
     const ult = comunes[comunes.length - 1];
-    salida.push({ id, seccion: "dolar-y-reservas", titulo, grafico, unidad: "%", tipo: "lineas", frec: "mes", fuente,
+    salida.push({ id, seccion: "dolar-y-reservas", titulo, grafico, unidad: "%", tipo: "lineas", frec: "mes", fuente, combina: fuente.split(/ e | y /),
       series: [{ nombre: nombreA, puntos: comunes.map((x) => ({ x, y: A.get(x) })) }, { nombre: nombreB, puntos: comunes.map((x) => ({ x, y: B.get(x) })) }],
       frase: frase(ult, A.get(ult), B.get(ult)) });
   };
@@ -111,7 +111,12 @@ export function vistasDerivadas(todas) {
       salida.push({ id: "dolar_y_bandas", seccion: "dolar-y-reservas", destacado: false, titulo: "Dólar y bandas cambiarias", grafico: "Dólar oficial y límites superior e inferior de la banda cambiaria del BCRA, en pesos por dólar, en función del tiempo",
         unidad: "$", tipo: "lineas", frec: "dia", fuente: "Banco Central de la República Argentina (BCRA)", ultimoDato: dd.ultimoDato,
         series: [{ nombre: "Dólar oficial", puntos: filas.map((p) => ({ x: p.x, y: p.a })) }, { nombre: "Techo de la banda", puntos: filas.map((p) => ({ x: p.x, y: p.t })) }, { nombre: "Piso de la banda", puntos: filas.map((p) => ({ x: p.x, y: p.i })) }],
-        frase: `En ${u.x}, el dólar oficial cerró a ${fmtU(u.a, "$")}, dentro de una banda de ${fmtU(u.i, "$")} a ${fmtU(u.t, "$")}: le faltaba ${dec((u.t / u.a - 1) * 100)}% para llegar al techo y estaba ${dec((u.a / u.i - 1) * 100)}% por encima del piso.` });
+        frase: (() => {
+          const dentro = u.a <= u.t && u.a >= u.i;
+          const techo = u.t >= u.a ? `le faltaba ${dec((u.t / u.a - 1) * 100)}% para llegar al techo` : `superaba el techo en ${dec((u.a / u.t - 1) * 100)}%`;
+          const piso = u.a >= u.i ? `estaba ${dec((u.a / u.i - 1) * 100)}% por encima del piso` : `estaba ${dec((u.i / u.a - 1) * 100)}% por debajo del piso`;
+          return `En ${u.x}, el dólar oficial cerró a ${fmtU(u.a, "$")}, ${dentro ? "dentro" : "fuera"} de la banda de ${fmtU(u.i, "$")} a ${fmtU(u.t, "$")}: ${techo} y ${piso}.`;
+        })() });
     }
   }
   // --- inflación esperada por el mercado (BCRA) contra inflación real (INDEC) ---
@@ -121,7 +126,7 @@ export function vistasDerivadas(todas) {
     (x, a, b) => `En ${x}, los analistas esperaban ${dec(a)}% de inflación para los 12 meses siguientes, mientras que en los 12 meses anteriores la inflación había sido de ${dec(b)}%.`, "BCRA e INDEC");
   // --- tasa de interés contra inflación ---
   const bad = por.tasa_badlar;
-  if (bad && ia) armar("badlar_vs_inflacion", "Tasa de interés e inflación", "Tasa BADLAR de bancos privados (% nominal anual) e inflación de los últimos 12 meses, en función del tiempo",
+  if (bad && ia && !por.tasa_tamar) armar("badlar_vs_inflacion", "Tasa de interés e inflación", "Tasa BADLAR de bancos privados (% nominal anual) e inflación de los últimos 12 meses, en función del tiempo",
     "Tasa BADLAR (anual)", mapa(bad), "Inflación de los últimos 12 meses", mapa(ia),
     (x, a, b) => `En ${x}, la tasa BADLAR era de ${dec(a)}% anual y la inflación de los últimos 12 meses fue de ${dec(b)}%: la tasa ${a >= b ? "superaba" : "no llegaba a"} la inflación.`, "BCRA e INDEC");
   // --- salario mínimo contra canasta básica (familia tipo: 3,09 adultos equivalentes) ---
@@ -132,10 +137,71 @@ export function vistasDerivadas(todas) {
       const ult = comunes[comunes.length - 1], fam = (x) => r2(CBT.get(x) * 3.09);
       salida.push({ id: "salario_vs_canasta", seccion: "trabajo-y-pobreza", titulo: "Salario mínimo y canasta básica",
         grafico: "Salario mínimo, vital y móvil y canasta básica total de una familia tipo (3,09 adultos equivalentes, INDEC), en pesos por mes, en función del tiempo",
-        unidad: "$", tipo: "lineas", frec: "mes", fuente: "Ministerio de Capital Humano (datos.gob.ar) e INDEC", ultimoDato: smvm.ultimoDato,
+        unidad: "$", tipo: "lineas", frec: "mes", fuente: "Ministerio de Capital Humano (datos.gob.ar) e INDEC", combina: ["Ministerio de Capital Humano", "INDEC"], ultimoDato: smvm.ultimoDato,
         series: [{ nombre: "Salario mínimo, vital y móvil", puntos: comunes.map((x) => ({ x, y: S.get(x) })) }, { nombre: "Canasta básica total (familia tipo)", puntos: comunes.map((x) => ({ x, y: fam(x) })) }],
         frase: `En ${ult}, el salario mínimo (${fmtU(S.get(ult), "$")}) cubría el ${dec((S.get(ult) / fam(ult)) * 100)}% de la canasta básica total de una familia tipo (${fmtU(fam(ult), "$")}).` });
     }
+  }
+  // Une series de la MISMA frecuencia en un eje común: el de la serie más larga (las demás se muestran donde se superponen).
+  const unir = (lista) => {
+    const maestro = [...lista].sort((a, b) => b.puntos.length - a.puntos.length)[0];
+    const xs = maestro.puntos.map((p) => p.x), conj = new Set(xs);
+    return { xs, series: lista.map((s) => ({ nombre: s.nombre, puntos: s.puntos.filter((p) => conj.has(p.x)) })).filter((s) => s.puntos.length >= 2) };
+  };
+  const dolFmt = (v) => fmtU(v, "$");
+
+  // --- todos los dólares en un mismo gráfico: oficial (BCRA) y los paralelos (ArgentinaDatos, no oficial) ---
+  const DOL = [["dolar_oficial", "Oficial (BCRA)"], ["dolar_mep", "MEP"], ["dolar_ccl", "Contado con liquidación"], ["dolar_blue", "Blue"]];
+  const mens = DOL.map(([id, n]) => por[id] && { nombre: n, puntos: por[id].series[0].puntos }).filter(Boolean);
+  if (mens.length >= 2 && mens.some((s) => s.nombre.startsWith("Oficial"))) {
+    const { xs, series } = unir(mens);
+    const comunes = xs.filter((x) => series.every((s) => s.puntos.some((p) => p.x === x)));
+    const x = comunes[comunes.length - 1] ?? xs[xs.length - 1];
+    const v = (n) => series.find((s) => s.nombre.startsWith(n))?.puntos.find((p) => p.x === x)?.y;
+    const partes = series.map((s) => `${s.nombre.split(" (")[0].toLowerCase()} ${dolFmt(s.puntos.find((p) => p.x === x)?.y ?? NaN)}`).filter((t) => !t.includes("NaN"));
+    const brecha = v("Blue") && v("Oficial") ? ` El blue costaba ${dec((v("Blue") / v("Oficial") - 1) * 100)}% ${v("Blue") >= v("Oficial") ? "más" : "menos"} que el oficial.` : "";
+    salida.push({ id: "dolares_juntos", seccion: "dolar-y-reservas", titulo: "Los distintos dólares", grafico: "Cotización mensual (último valor de cada mes) del dólar oficial, MEP, contado con liquidación y blue, en pesos por dólar, en función del tiempo",
+      unidad: "$", tipo: "lineas", frec: "mes", xs, series, combina: ["BCRA", "ArgentinaDatos.com"],
+      fuente: "BCRA (dólar oficial) y ArgentinaDatos.com (MEP, contado con liquidación y blue; fuente no oficial)", ultimoDato: por.dolar_oficial?.ultimoDato,
+      frase: `En ${x}: ${partes.join(", ")}.${brecha}` });
+  }
+  const DD = DOL.map(([id, n]) => { const d = por[`${id}_diario`] ? leer(`data/series/${id}_diario.json`) : null; return d?.puntos?.length > 30 ? { nombre: n, puntos: d.puntos } : null; }).filter(Boolean);
+  if (DD.length >= 2 && DD.some((s) => s.nombre.startsWith("Oficial"))) {
+    const fechas = [...new Map(DD.flatMap((s) => s.puntos).map((p) => [p.f, p.x]))].sort((a, b) => a[0].localeCompare(b[0]));
+    const xs = fechas.map(([, x]) => x), esta = new Set(xs);
+    const series = DD.map((s) => ({ nombre: s.nombre, puntos: s.puntos.filter((p) => esta.has(p.x)).map((p) => ({ x: p.x, y: p.y })) }));
+    const ultimo = (s) => s.puntos[s.puntos.length - 1];
+    const masReciente = Math.max(...DD.map((s) => Date.parse(s.puntos[s.puntos.length - 1].f)));
+    salida.push({ id: "dolares_juntos_diario", seccion: "dolar-y-reservas", destacado: false, titulo: "Los distintos dólares, día a día", grafico: "Cotización diaria del dólar oficial, MEP, contado con liquidación y blue, últimos dos años, en pesos por dólar, en función del tiempo",
+      unidad: "$", tipo: "lineas", frec: "dia", xs, series, combina: ["BCRA", "ArgentinaDatos.com"],
+      fuente: "BCRA (dólar oficial) y ArgentinaDatos.com (MEP, contado con liquidación y blue; fuente no oficial)", ultimoDato: new Date(masReciente).toISOString().slice(0, 10),
+      frase: `Último dato de cada uno: ${series.map((s) => `${s.nombre.split(" (")[0].toLowerCase()} ${dolFmt(ultimo(s).y)} (${ultimo(s).x})`).join("; ")}.` });
+  }
+
+  // --- ingresos mínimos contra el costo de vida: salario mínimo, haber mínimo jubilatorio y canasta básica ---
+  const hab = por.haber_minimo;
+  if (smvm && hab && can) {
+    const S = mapa(smvm), H = mapa(hab), C = mapa({ series: [can.series[0]] });
+    const comunes = [...C.keys()].filter((x) => S.has(x) && H.has(x));
+    if (comunes.length >= 12) {
+      const ult = comunes[comunes.length - 1];
+      salida.push({ id: "ingresos_vs_canasta", seccion: "trabajo-y-pobreza", titulo: "Salario mínimo, jubilación mínima y canasta básica",
+        grafico: "Salario mínimo, vital y móvil, haber mínimo jubilatorio y canasta básica total de un adulto (línea de pobreza individual, INDEC), en pesos por mes, en función del tiempo",
+        unidad: "$", tipo: "lineas", frec: "mes", fuente: [...new Set([smvm.fuente, hab.fuente, "INDEC"])].join(" · "), combina: ["Ministerio de Capital Humano", "ANSES", "INDEC"], ultimoDato: smvm.ultimoDato,
+        series: [{ nombre: "Salario mínimo, vital y móvil", puntos: comunes.map((x) => ({ x, y: S.get(x) })) }, { nombre: "Haber mínimo jubilatorio", puntos: comunes.map((x) => ({ x, y: H.get(x) })) }, { nombre: "Canasta básica total de un adulto", puntos: comunes.map((x) => ({ x, y: C.get(x) })) }],
+        frase: `En ${ult}, el salario mínimo (${dolFmt(S.get(ult))}) cubría el ${dec((S.get(ult) / C.get(ult)) * 100)}% de la canasta básica total de un adulto (${dolFmt(C.get(ult))}) y el haber mínimo jubilatorio (${dolFmt(H.get(ult))}), el ${dec((H.get(ult) / C.get(ult)) * 100)}%.` });
+    }
+  }
+
+  // --- tasas de interés contra inflación (BADLAR y TAMAR del BCRA, inflación del INDEC) ---
+  const tam = por.tasa_tamar;
+  if (bad && tam && ia) {
+    const { xs, series } = unir([{ nombre: "Tasa BADLAR (anual)", puntos: bad.series[0].puntos }, { nombre: "Tasa TAMAR (anual)", puntos: tam.series[0].puntos }, { nombre: "Inflación de los últimos 12 meses (INDEC)", puntos: ia.series[0].puntos }]);
+    const x = xs[xs.length - 1], val = (n) => series.find((s) => s.nombre.startsWith(n))?.puntos.find((p) => p.x === x)?.y;
+    if (series.length === 3 && xs.length >= 12 && val("Tasa BADLAR") !== undefined && val("Inflación") !== undefined)
+      salida.push({ id: "tasas_vs_inflacion", seccion: "dinero-y-tasas", titulo: "Tasas de interés e inflación", grafico: "Tasas de interés BADLAR y TAMAR de bancos privados (% nominal anual) e inflación de los últimos 12 meses (INDEC), en función del tiempo",
+        unidad: "%", tipo: "lineas", frec: "mes", xs, series, combina: ["BCRA", "INDEC"], fuente: "BCRA e INDEC", ultimoDato: bad.ultimoDato,
+        frase: `En ${x}, la tasa BADLAR era de ${dec(val("Tasa BADLAR"))}% anual${val("Tasa TAMAR") !== undefined ? ` y la TAMAR de ${dec(val("Tasa TAMAR"))}%` : ""}, y la inflación de los últimos 12 meses fue de ${dec(val("Inflación"))}%.` });
   }
   return salida;
 }
@@ -167,7 +233,7 @@ export function vistasDeMundo() {
     const a = comunes[comunes.length - 1] ?? anios[anios.length - 1];
     const valor = (p) => { const q = series.find((s) => s.pais === p)?.puntos.find((q) => q.x === String(a)); return q ? fmtU(q.y, c.unidad) : "sin dato"; };
     const frase = c.frase.replaceAll("{a}", String(a)).replace(/\{([A-Z]{3})\}/g, (_, p) => valor(p));
-    vistas.push({ id: c.clave, seccion: "argentina-en-el-mundo", titulo: c.titulo, grafico: c.grafico, frase, unidad: c.unidad, tipo: "lineas", frec: "año", xs,
+    vistas.push({ id: c.clave, seccion: "argentina-en-el-mundo", combina: c.wb && c.imf ? ["Banco Mundial", "FMI"] : undefined, titulo: c.titulo, grafico: c.grafico, frase, unidad: c.unidad, tipo: "lineas", frec: "año", xs,
       fuente: c.wb ? `Banco Mundial${c.imf ? " y Fondo Monetario Internacional (World Economic Outlook)" : ""}` : "Fondo Monetario Internacional (World Economic Outlook)", series: series.map(({ nombre, puntos }) => ({ nombre, puntos })) });
   }
   return vistas;

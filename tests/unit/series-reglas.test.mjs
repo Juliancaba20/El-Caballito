@@ -44,6 +44,22 @@ describe("selección de series de datos.gob.ar: casos reales", () => {
   });
 });
 
+// Series que SÍ se habían elegido mal en el sitio publicado.
+describe("series elegidas por error en una ejecución real", () => {
+  it("petróleo: rechaza la producción de una sola empresa", () => {
+    no("petroleo", { title: "produccion_petroleo_crudo_ypf_sa", description: "Producción de Petróleo Crudo YPF S.A.", units: "Metros Cúbicos" });
+    ok("petroleo", { title: "produccion_petroleo_crudo", description: "Producción de petróleo crudo. Total del país", units: "Metros cúbicos" });
+  });
+  it("energía eléctrica: rechaza una distribuidora provincial", () => {
+    no("energia_electrica", { title: "empresa_jujenia_de_energia_sa", description: "Demanda por Distribuidora (Principales Empresas) EMPRESA JUJENIA DE ENERGIA SA", units: "GWh" });
+    ok("energia_electrica", { title: "demanda_total_energia_electrica", description: "Demanda total de energía eléctrica", units: "GWh" });
+  });
+  it("trabajadores registrados: rechaza el gasto en jubilaciones", () => {
+    no("trabajo_registrado", { title: "jubilaciones_pensiones_sist_int_previsional_argentino", description: "GPN en Jubilaciones y Pensiones del SIPA. Devengado mensual .", units: "Millones de pesos" });
+    ok("trabajo_registrado", { title: "trabajadores_registrados_total", description: "Trabajadores registrados en el SIPA. Total", units: "Personas" });
+  });
+});
+
 describe("tolerancia de antigüedad", () => {
   it("las series diarias toleran menos atraso que las trimestrales", () => expect(LIMITE_POR_FRECUENCIA.dia).toBeLessThan(LIMITE_POR_FRECUENCIA.trimestre));
   it("una serie trimestral fechada al inicio del trimestre no se descarta de más", () => expect(LIMITE_POR_FRECUENCIA.trimestre).toBeGreaterThan(300));
