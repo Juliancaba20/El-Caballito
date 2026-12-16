@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-13T23:25:56.557Z",
+  "actualizado": "2026-12-16T10:06:18.749Z",
   "tablas": [
     {
       "tabla": "canasta-crianza",
@@ -57,9 +57,9 @@
     },
     {
       "tabla": "ipc_nacional",
-      "filas": 235683,
-      "esperadas": 235683,
-      "hash": "97d6617b05bbc40c"
+      "filas": 256852,
+      "esperadas": 256852,
+      "hash": "0dd289deed250347"
     },
     {
       "tabla": "ipi_manufacturero",
@@ -111,9 +111,9 @@
     },
     {
       "tabla": "valorizacion_canastas_cba_cbt",
-      "filas": 1651,
-      "esperadas": 1651,
-      "hash": "cbe8fc792460295f"
+      "filas": 1664,
+      "esperadas": 1664,
+      "hash": "e4df793ac5bba507"
     }
   ]
 }
