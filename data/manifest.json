@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-16T10:06:18.749Z",
+  "actualizado": "2026-12-17T02:29:37.500Z",
   "tablas": [
     {
       "tabla": "canasta-crianza",
@@ -51,9 +51,9 @@
     },
     {
       "tabla": "indice_salarios",
-      "filas": 3432,
-      "esperadas": 3432,
-      "hash": "6868f2514ccbd957"
+      "filas": 3458,
+      "esperadas": 3458,
+      "hash": "d2bcc4a3718966bd"
     },
     {
       "tabla": "ipc_nacional",
