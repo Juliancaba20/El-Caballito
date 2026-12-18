@@ -1,11 +1,11 @@
 {
-  "actualizado": "2026-12-17T02:29:37.500Z",
+  "actualizado": "2026-12-18T01:42:16.087Z",
   "tablas": [
     {
       "tabla": "canasta-crianza",
-      "filas": 82,
-      "esperadas": 82,
-      "hash": "6909c2dd4c7ee545"
+      "filas": 83,
+      "esperadas": 83,
+      "hash": "bc99776c0641e5ca"
     },
     {
       "tabla": "comercio_exterior_exportacion_bienes",
@@ -45,9 +45,9 @@
     },
     {
       "tabla": "icc_precios_construccion",
-      "filas": 14124,
-      "esperadas": 14124,
-      "hash": "2c71c07e084c86c7"
+      "filas": 14231,
+      "esperadas": 14231,
+      "hash": "23741316df73dbfa"
     },
     {
       "tabla": "indice_salarios",
@@ -99,15 +99,15 @@
     },
     {
       "tabla": "redeterminacion_precios_contratos_obras_publicas",
-      "filas": 237992,
-      "esperadas": 237992,
-      "hash": "f687c40dc15ba7a7"
+      "filas": 239792,
+      "esperadas": 239792,
+      "hash": "866c8eef3049c3f1"
     },
     {
       "tabla": "sipm_precios_mayoristas",
-      "filas": 236062,
-      "esperadas": 236062,
-      "hash": "502faf3e6a648262"
+      "filas": 237864,
+      "esperadas": 237864,
+      "hash": "cf5400061fe9567f"
     },
     {
       "tabla": "valorizacion_canastas_cba_cbt",
