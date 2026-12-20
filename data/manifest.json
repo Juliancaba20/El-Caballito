@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-18T01:42:16.087Z",
+  "actualizado": "2026-12-20T01:02:34.534Z",
   "tablas": [
     {
       "tabla": "canasta-crianza",
@@ -9,15 +9,15 @@
     },
     {
       "tabla": "comercio_exterior_exportacion_bienes",
-      "filas": 781462,
-      "esperadas": 781462,
-      "hash": "994b75af7b93d43a"
+      "filas": 783250,
+      "esperadas": 783250,
+      "hash": "22a5637eb95375c0"
     },
     {
       "tabla": "comercio_exterior_importacion_bienes",
-      "filas": 391340,
-      "esperadas": 391340,
-      "hash": "7540195c01504c4f"
+      "filas": 392356,
+      "esperadas": 392356,
+      "hash": "2e7fac76a74f1ef3"
     },
     {
       "tabla": "comercio_exterior_nomenclaturas",
@@ -75,9 +75,9 @@
     },
     {
       "tabla": "mercado_trabajo_eph",
-      "filas": 41,
-      "esperadas": 41,
-      "hash": "535b695e4defd875"
+      "filas": 42,
+      "esperadas": 42,
+      "hash": "2e61fedaf1c3a820"
     },
     {
       "tabla": "pobreza_eph",
