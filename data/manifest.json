@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-20T01:02:34.534Z",
+  "actualizado": "2026-12-22T03:38:03.146Z",
   "tablas": [
     {
       "tabla": "canasta-crianza",
@@ -33,15 +33,15 @@
     },
     {
       "tabla": "estimador-mensual-de-actividad-economica-nivel-general",
-      "filas": 1638,
-      "esperadas": 1638,
-      "hash": "0d1ed477a40dc499"
+      "filas": 1644,
+      "esperadas": 1644,
+      "hash": "39d5f91b5d56a69f"
     },
     {
       "tabla": "estimador-mensual-de-actividad-economica-sectores",
-      "filas": 8544,
-      "esperadas": 8544,
-      "hash": "23ceb426c9df949a"
+      "filas": 8576,
+      "esperadas": 8576,
+      "hash": "615e897f48166c8d"
     },
     {
       "tabla": "icc_precios_construccion",
