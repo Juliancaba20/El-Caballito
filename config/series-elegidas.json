@@ -11,12 +11,6 @@
     "unidad": "Millones de pesos",
     "descripcion": "Base monetaria. Circulación monetaria total. Promedios mensuales en millones de pesos"
   },
-  "pib": {
-    "id": "166.2_PPIB_0_0_3",
-    "titulo": "pib",
-    "unidad": "Millones de Pesos",
-    "descripcion": "Producto interno bruto"
-  },
   "reservas": {
     "id": "92.2_RESERVAS_IRES_0_0_32_40",
     "titulo": "reservas_internacionales_dolares",
