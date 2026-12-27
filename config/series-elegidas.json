@@ -83,12 +83,6 @@
     "unidad": "Millones de pesos",
     "descripcion": "GPN en Jubilaciones y Pensiones del SIPA. Devengado mensual ."
   },
-  "compras_bcra": {
-    "id": "331.1_COMPRAS_NENAL__39",
-    "titulo": "compras_netas_divisas_al_tesoro_nacional",
-    "unidad": "En millones de pesos",
-    "descripcion": "Compras netas de divisas: Al Tesoro Nacional"
-  },
   "prestamos_privados": {
     "id": "334.1_SIST_FINANADO__51",
     "titulo": "sist_financ_activo_detalle_prestamos_sector_privado",
